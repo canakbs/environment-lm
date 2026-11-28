@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables & secrets
+.env
+.env.*
+
+# Raw data, processed corpora, and private annotations
+data/raw/
+data/processed/
+data/annotations/
+
+# Model artifacts and checkpoints
+artifacts/
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+*.bin
+
+# Experiment tracking
+wandb/
+mlruns/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

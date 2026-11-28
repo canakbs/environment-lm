@@ -1,0 +1,20 @@
+experiment_id: E1_tfidf_logreg
+seed: 42
+model_type: tfidf_logreg
+
+vectorizer:
+  lowercase: true
+  strip_accents: unicode
+  sublinear_tf: true
+  ngram_range_grid:
+    - [1, 1]
+    - [1, 2]
+  min_df_grid: [2, 3, 5]
+  max_features: 20000
+
+classifier:
+  C_grid: [0.1, 0.5, 1.0, 2.0, 5.0]
+  class_weight_grid: [null, balanced]
+  max_iter: 1000
+
+selection_metric: macro_f1

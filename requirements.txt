@@ -1,0 +1,23 @@
+# Core PDF processing & data engineering
+pymupdf>=1.24.0
+pdfplumber>=0.11.0
+pandas>=2.2.0
+pyarrow>=15.0.0
+pyyaml>=6.0.1
+datasketch>=1.6.4
+matplotlib>=3.8.0
+
+# Machine Learning & NLP
+scikit-learn>=1.4.0
+torch>=2.2.0
+transformers>=4.41.0
+datasets>=2.19.0
+evaluate>=0.4.2
+accelerate>=0.30.0
+
+# Validation & structured extraction
+pydantic>=2.7.0
+
+# Testing & experiment tracking (optional)
+pytest>=8.0.0
+wandb>=0.17.0

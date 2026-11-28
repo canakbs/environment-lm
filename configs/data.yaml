@@ -1,0 +1,41 @@
+seed: 42
+
+paths:
+  raw_pdfs_dir: data/raw
+  metadata_csv: data/metadata/reports.csv
+  processed_parquet: data/processed/paragraphs.parquet
+  annotations_csv: data/annotations/labels.csv
+  splits_json: data/splits/splits.json
+  diagnostics_dir: reports/diagnostics
+  figures_dir: reports/figures
+  benchmark_csv: reports/benchmark_results.csv
+  artifacts_dir: artifacts
+
+diagnostics:
+  empty_page_word_threshold: 20
+  min_avg_words_per_page: 80
+  multi_column_x_gap_ratio: 0.15
+
+extraction:
+  header_footer_margin_ratio: 0.08
+  min_header_footer_page_ratio: 0.30
+  fix_hyphenation: true
+
+cleaning:
+  min_words: 25
+  max_words: 250
+  max_digit_symbol_ratio: 0.35
+  min_english_stopword_ratio: 0.05
+  drop_all_caps_max_words: 15
+
+deduplication:
+  exact: true
+  near_duplicate_jaccard: 0.90
+  minhash_num_perm: 128
+
+splits:
+  train_companies: 7
+  val_companies: 2
+  test_companies: 2
+  min_val_positives: 25
+  min_test_positives: 25

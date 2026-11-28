@@ -1,0 +1,23 @@
+experiment_id: E3_climatebert_f
+seed: 42
+detector_model_name: climatebert/distilroberta-base-climate-detector
+base_model_name: climatebert/distilroberta-base-climate-f
+num_labels: 2
+
+training:
+  max_length: 512
+  per_device_train_batch_size: 16
+  per_device_eval_batch_size: 32
+  gradient_accumulation_steps: 2
+  num_train_epochs: 5
+  learning_rate: 2.0e-5
+  lr_grid: [1.0e-5, 2.0e-5, 3.0e-5]
+  weight_decay: 0.01
+  warmup_ratio: 0.06
+  lr_scheduler_type: linear
+  eval_strategy: epoch
+  save_strategy: epoch
+  metric_for_best_model: macro_f1
+  early_stopping_patience: 2
+  bf16: true
+  seeds_for_final: [42, 123, 2025]

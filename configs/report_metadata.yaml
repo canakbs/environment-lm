@@ -1,0 +1,92 @@
+# Declarative report metadata keyed by raw PDF filename.
+# Note: `sector` values are standard industry classifications inferred from report content;
+# `source_url` is set to `not_recorded` until optionally populated before public release.
+
+reports:
+  ASX_LNR_2022.pdf:
+    document_id: lanthanein_resources_2022
+    company: Lanthanein Resources
+    sector: Materials
+    report_year: 2022
+    report_type: esg
+    source_url: not_recorded
+
+  ASX_SGM_2023.pdf:
+    document_id: sims_limited_2023
+    company: Sims Limited
+    sector: Industrials
+    report_year: 2023
+    report_type: sustainability
+    source_url: not_recorded
+
+  ASX_WHC_2023.pdf:
+    document_id: whitehaven_coal_2023
+    company: Whitehaven Coal
+    sector: Energy
+    report_year: 2023
+    report_type: sustainability
+    source_url: not_recorded
+
+  danone_2022.pdf:
+    document_id: danone_2022
+    company: Danone
+    sector: Consumer Staples
+    report_year: 2022
+    report_type: annual
+    source_url: not_recorded
+
+  NASDAQ_GOOG_2024.pdf:
+    document_id: google_2024
+    company: Google (Alphabet)
+    sector: Technology
+    report_year: 2024
+    report_type: sustainability
+    source_url: not_recorded
+
+  NASDAQ_TSLA_2022.pdf:
+    document_id: tesla_2022
+    company: Tesla
+    sector: Automotive
+    report_year: 2022
+    report_type: sustainability
+    source_url: not_recorded
+
+  NYSE_NOG_2023.pdf:
+    document_id: northern_oil_and_gas_2023
+    company: Northern Oil and Gas
+    sector: Energy
+    report_year: 2023
+    report_type: esg
+    source_url: not_recorded
+
+  NYSE_PSX_2023.pdf:
+    document_id: phillips_66_2023
+    company: Phillips 66
+    sector: Energy
+    report_year: 2023
+    report_type: sustainability
+    source_url: not_recorded
+
+  OTC_BAYZF_2025.pdf:
+    document_id: bayer_2025
+    company: Bayer AG
+    sector: Healthcare
+    report_year: 2025
+    report_type: sustainability
+    source_url: not_recorded
+
+  OTC_MTAGF_2022.pdf:
+    document_id: metro_ag_2022
+    company: METRO AG
+    sector: Consumer Staples
+    report_year: 2022
+    report_type: responsibility
+    source_url: not_recorded
+
+  TSX_TFPM_2022.pdf:
+    document_id: triple_flag_precious_metals_2022
+    company: Triple Flag Precious Metals
+    sector: Materials
+    report_year: 2022
+    report_type: sustainability
+    source_url: not_recorded
