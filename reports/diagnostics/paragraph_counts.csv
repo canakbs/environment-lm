@@ -1,0 +1,13 @@
+document_id,company,sector,pages,raw_blocks,removed_hf_blocks,candidate_paragraphs,dropped_too_short,dropped_too_long,dropped_table_or_numeric_noise,dropped_toc_or_dot_leaders,dropped_all_caps_heading,dropped_non_english,exact_dups_removed,near_dups_removed,final_paragraphs,n_body,n_index,n_footnote,n_disclaimer,n_quote,mean_words,median_words
+lanthanein_resources_2022,Lanthanein Resources,Materials,16,158,12,143,103,0,0,0,0,0,1,0,39,39,0,0,0,0,46.5,42.0
+sims_limited_2023,Sims Limited,Industrials,32,1197,29,1143,903,0,0,0,0,2,0,0,238,229,0,1,3,5,61.5,53.0
+whitehaven_coal_2023,Whitehaven Coal,Energy,58,1540,55,1470,1115,0,1,0,0,0,0,0,354,351,0,2,1,0,42.5,40.5
+danone_2022,Danone,Consumer Staples,31,813,31,767,647,0,0,0,0,0,0,0,120,120,0,0,0,0,61.2,54.0
+google_2024,Google (Alphabet),Technology,86,3297,175,2673,1977,0,1,0,0,0,2,0,693,685,6,0,1,1,58.0,48.0
+northern_oil_and_gas_2023,Northern Oil and Gas,Energy,32,1141,106,1031,939,0,1,1,0,0,0,0,90,71,19,0,0,0,52.1,42.0
+phillips_66_2023,Phillips 66,Energy,88,1831,71,1668,1329,1,0,0,0,0,0,0,338,331,0,0,3,4,56.1,50.5
+shell_2022,Shell plc,Energy,91,2962,384,2491,2063,0,0,0,0,0,2,0,426,387,1,29,9,0,60.3,52.0
+woodside_energy_2022,Woodside Energy,Energy,128,2998,250,2692,1943,0,5,1,0,0,7,1,735,705,0,11,18,1,53.5,47.0
+bayer_2025,Bayer AG,Healthcare,157,3965,292,3367,2092,0,3,5,0,2,0,1,1264,1255,6,0,3,0,70.4,60.0
+rwe_2024,RWE AG,Utilities,20,754,0,324,256,0,1,1,0,0,0,0,66,66,0,0,0,0,47.9,43.5
+triple_flag_precious_metals_2022,Triple Flag Precious Metals,Materials,77,1397,53,1333,971,0,0,2,27,15,0,0,318,289,17,0,4,8,68.2,61.0

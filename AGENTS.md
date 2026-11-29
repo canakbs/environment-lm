@@ -1,6 +1,6 @@
 # ClimateScope: Coding Agent Instructions
 
-> Master operating instructions for coding agents working in this repository. For living project goals and phase status, see `PROJECT_GOALS.md`.
+> Master operating instructions for coding agents working in this repository. For living project goals and phase status, see `PROJECT_GOALS.md`. For session continuity, see `HANDOFF.md`.
 
 ---
 
@@ -10,9 +10,10 @@
 
 - **Purpose:** Portfolio project for Summer 2027 NLP/ML/AI/Data Science internship applications.
 - **Focus:** Data engineering, rigorous experimental design, model training, evaluation, and cost-efficient two-stage inference.
-- **Dataset Scope:** **12 unique companies** across multiple sectors (raw PDFs stored locally in `data/raw/`, gitignored).
+- **Dataset Scope:** **12 unique companies** across 7 sectors (raw PDFs stored locally in `data/raw/`, gitignored).
+- **Compute Environment:** No local GPU. Primary training environment is **Kaggle Notebook (GPU T4 x2)**. Backup: Google Colab. AMD Developer Cloud (ROCm) is optional only (not on the critical path; if credits arrive, run the same configs for cross-hardware validation).
 - **Out of Scope:** Frontend UI, OCR, table extraction for Stage 1 training, multilingual text, RAG, 7B–8B LLM fine-tuning, company ranking platform.
-- **Stage 2 Hybrid Architecture (Option 2):** Stage 1 classifier trains/evaluates strictly on clean narrative paragraphs (multi-column layout-aware extraction). Stage 2 LLM pipeline consumes Stage 1 climate-positive paragraphs **plus** selectively extracted Markdown tables (`find_tables()`/`pdfplumber`) strictly from those climate-positive pages so tabular Scope 1/2/3 metrics and targets are preserved without polluting Stage 1.
+- **Stage 2 Hybrid Architecture (Option 2):** Stage 1 classifier trains/evaluates strictly on clean narrative paragraphs (multi-column layout-aware extraction, `para_type == "body"`). Stage 2 LLM pipeline consumes Stage 1 climate-positive paragraphs **plus** selectively extracted Markdown tables (`find_tables()`/`pdfplumber`) strictly from those climate-positive pages so tabular Scope 1/2/3 metrics and targets are preserved without polluting Stage 1.
 - **Success Criterion:** Honest, reproducible experiments based on real runs. ClimateBERT winning is a completely valid finding.
 
 ---
@@ -20,12 +21,12 @@
 ## 1. Agent Operating Rules
 
 1. **Every phase ends with output + verification.** Do not advance until verification passes.
-2. **Stop and report at phase boundaries.** Wait for user approval at every human-in-the-loop gate (metadata verification, PDF diagnostics decisions, extraction spot check, guideline approval, labeling, split approval, cloud GPU activation, public release).
+2. **Stop and report at phase boundaries.** Wait for user approval at every human-in-the-loop gate (metadata verification, PDF diagnostics decisions, extraction spot check, guideline approval, labeling, split approval, Kaggle dataset/secrets setup, public release).
 3. **Write complete, runnable modules** (`python -m climatescope.<module>` or CLI). No half-finished snippets.
 4. **Reproducibility:** Default `seed=42`, parameters read from YAML configs under `configs/`, zero hard-coded absolute paths.
 5. **The test set is sacred.** Test companies are never used for training, hyperparameter tuning, augmentation, or threshold selection; evaluated once in final benchmarking.
 6. **Never fabricate results.** Benchmark tables only contain results from executed runs; unexecuted experiments stay `TODO`.
-7. **Git hygiene:** Raw PDFs, processed text corpora, annotated datasets, and model checkpoints are gitignored. Track only metadata (company, sector, year, report type, URL, SHA-256, page count) and split IDs.
+7. **Git hygiene:** Raw PDFs, processed text corpora, annotated datasets, and model checkpoints are gitignored. Track only metadata (`reports.csv`), split IDs (`splits.json`), diagnostics, configs, and metrics/logs (`reports/runs/<experiment>/<seed>/metrics.json`).
 8. **Blind annotation:** Never display model predictions during human labeling (prevents annotation bias and benchmark circularity).
 9. **Ask when in doubt.** Do not silently guess ambiguous design choices; ask a brief, concrete question.
 10. **Language convention:** Code, comments, commit messages, and repository documentation in **English**; conversation with the user in **Turkish** (technical terms in English).
@@ -35,17 +36,29 @@
 
 ## 2. Phase Overview
 
-- **Phase 0:** Repo skeleton, `pyproject.toml`, `requirements.txt`, `.gitignore`, YAML configs, `utils/` (`config.py`, `seed.py`, `logging.py`), smoke tests.
-- **Phase 1:** `ingestion/register_reports.py` -> `data/metadata/reports.csv` for all 12 PDFs (user verifies `company`, `sector`, `report_year`, `report_type`, `source_url`).
-- **Phase 2:** `processing/diagnostics.py` -> `reports/diagnostics/pdf_diagnostics.csv`; flag PDFs with `< 80` avg words/page for user decision.
-- **Phase 3:** `processing/pdf_extractor.py`, `paragraph_splitter.py`, `cleaner.py` -> `data/processed/paragraphs.parquet`, exact + MinHash near-dedup (Jaccard >= 0.90), `paragraph_counts.csv`, `spot_check.md` (20 random paragraphs/company), unit tests.
-- **Phase 4:** `docs/annotation_guideline.md` (climate-only vs general environment rules), `annotation/sampler.py` (600–800 paragraphs; stratified + documented hybrid sampling; unbiased protocol on test companies), blind `annotation/labeler_cli.py`.
+- **Phase 0 (Done):** Repo skeleton, `pyproject.toml`, `requirements.txt`, `.gitignore`, YAML configs, `utils/` (`config.py`, `seed.py`, `logging.py`), smoke tests.
+- **Phase 1 (Done):** `ingestion/register_reports.py` -> `data/metadata/reports.csv` for all 12 PDFs (SHA-256, pages, company, sector, year, type).
+- **Phase 2 (Done):** `processing/diagnostics.py` -> `reports/diagnostics/pdf_diagnostics.csv` + `pdf_diagnostics_summary.md`; flagged 2 PDFs (`metro_ag_2022`, `tesla_2022`) were replaced with 3 clean PDFs (`shell_2022`, `woodside_energy_2022`, `rwe_2024`); 12/12 pass (`0 flagged`).
+- **Phase 3 (Done — v2 verified):** `processing/pdf_extractor.py`, `paragraph_splitter.py`, `cleaner.py`, `build_corpus.py` -> `data/processed/paragraphs.parquet` (4,681 paragraphs, 10 columns including `para_type`), exact + MinHash near-dedup (Jaccard >= 0.90), `paragraph_counts.csv`, `spot_check.md`, 23 passing unit tests.
+- **Phase 4 (Next):** `docs/annotation_guideline.md` (climate-only vs general environment rules), `annotation/sampler.py` (600–800 paragraphs; `para_type == "body"`, stratified by company with cap + documented hybrid sampling; unbiased protocol on test companies), blind `annotation/labeler_cli.py`.
 - **Phase 5:** Human labeling (600–800 paragraphs), 10% re-labeling intra-annotator Cohen's kappa (`annotation/agreement.py`), `notebooks/02_annotation_analysis.ipynb`.
 - **Phase 6:** `data/splits.py` -> committed `data/splits/splits.json` (**8 train / 2 val / 2 test** companies), sector diversity, >= 25–30 positives in val/test, leakage unit test.
 - **Phase 7:** CPU baselines — E1 (`TF-IDF + Logistic Regression`, tuned on val only), E2 (`climatebert/distilroberta-base-climate-detector`), optional sanity check on `climatebert/climate_detection` test set.
-- **Phase 8:** Cloud GPU setup (`scripts/check_gpu.py`, AMD Developer Cloud MI300X / Kaggle / Colab), 20–30 sample smoke test, BF16/FP32 check, private data transfer.
-- **Phase 9:** Full fine-tuning — E4 (`microsoft/deberta-v3-base`), E3 (`climatebert/distilroberta-base-climate-f`), optional E5 (`answerdotai/ModernBERT-base`), 3 seeds for best model (mean +/- std).
+- **Phase 8 (Kaggle T4 x2 Setup):**
+  - Human one-time setup: phone-verified Kaggle account, upload annotated CSV + `splits.json` as a **private Kaggle Dataset**, Accelerator = GPU T4 x2, Internet = On, Kaggle Secrets (`HF_TOKEN`, optional `WANDB_API_KEY`).
+  - Agent deliverables:
+    - Thin `notebooks/kaggle_runner.ipynb` (no training logic: `git clone` + checkout pinned commit, `pip install -e .`, link/copy private dataset from `/kaggle/input/...`, run `scripts/check_gpu.py`, run `bash scripts/run_experiments.sh <config>`, persist outputs to `/kaggle/working/`).
+    - `scripts/check_gpu.py` (`torch.cuda.is_available()`, GPU count/names, VRAM, `torch.__version__`).
+    - `scripts/smoke_test.sh` (20–30 samples, 1 short train step + 1 eval step — must pass before full training).
+    - `scripts/run_experiments.sh` (runs experiment matrix cleanly; device-agnostic `cuda`/`cpu`).
+  - Session resilience: 9-hour ephemeral sessions -> save checkpoint + trainer state every epoch to `/kaggle/working/`, support `--resume_from_checkpoint`, export `reports/runs/<experiment>/<seed>/metrics.json` (only metrics/logs enter git; checkpoints never enter git).
+  - Optional AMD Developer Cloud: if credits arrive later, run identical configs for ROCm verification (30-day clock; destroy VM immediately after run).
+- **Phase 9 (Fine-Tuning on Kaggle T4 x2):**
+  - Default settings: `max_length=512` with **dynamic padding**, `per_device_train_batch_size=8` (4 if OOM), `gradient_accumulation_steps=4` (effective batch 32), `epochs=3–5`, `lr=2e-5` (grid: `1e-5, 2e-5, 3e-5`), `weight_decay=0.01`, `AdamW` + linear scheduler, `warmup_ratio=0.06`, early stopping on validation Macro F1, **FP32 default** (T4 does not support BF16; FP16 only as optional experiment and compared against FP32 due to DeBERTa-v3 FP16 instability).
+  - Parallelism: two independent single-GPU processes (`CUDA_VISIBLE_DEVICES=0` and `=1`) for parallel seeds or models — **no DDP/multi-GPU training**.
+  - Experiments: **E4** (`microsoft/deberta-v3-base`), **E3** (`climatebert/distilroberta-base-climate-f`), optional **E5** (`answerdotai/ModernBERT-base`, skip and document if unsupported/too slow on T4).
+  - Order: smoke test -> single-seed E4 & E3 -> val LR sweep -> 3 seeds for best model (`mean +/- std`), logging config + seed + git commit hash + metrics.
 - **Phase 10:** Final test evaluation (`benchmark.py`, `latency.py`, `error_analysis.py`), Macro F1 + positive Recall + PR-AUC + bootstrap 95% CI, ablation (256 vs 512), per-company breakdown.
 - **Phase 11:** Stage 1 CLI inference (`inference/predict.py`) outputting `climate_analysis.json` and `climate_paragraphs.csv` (plus optional FastAPI).
-- **Phase 12:** `Dockerfile` (CPU inference), complete `pytest` suite, `README.md`, `docs/data_card.md`, `docs/model_card.md`, `reports/evaluation_report.md`.
+- **Phase 12:** `Dockerfile` (CPU inference; Kaggle CUDA training note in README), complete `pytest` suite, `README.md`, `docs/data_card.md`, `docs/model_card.md`, `reports/evaluation_report.md`.
 - **Phase 13:** Stage 2 LLM API pipeline (`extraction/structured_extraction.py` & evidence-grounded executive summary) running **only** on Stage 1 climate-positive paragraphs plus selectively extracted Markdown tables from those climate-positive pages (`find_tables()`/`pdfplumber`), with Pydantic validation, evidence matching, token-reduction statistics, and a 20–30 paragraph manual accuracy check.

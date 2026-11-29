@@ -70,21 +70,22 @@ To keep labels scientifically consistent and ensure a fair comparison with `Clim
 | **0** | Repo & Environment Setup | Directory skeleton, `AGENTS.md`, `PROJECT_GOALS.md`, `pyproject.toml`, `requirements.txt`, `.gitignore`, YAML configs, seed/config/logging utils, smoke tests | Done |
 | **1** | Report Registration | `register_reports.py`, verified `data/metadata/reports.csv` (12 companies, SHA-256 hashes, pages, URLs) | Done |
 | **2** | PDF Diagnostics | `diagnostics.py`, `reports/diagnostics/pdf_diagnostics.csv`, flagging low-text/outlined PDFs | Done |
-| **3** | Extraction & Segmentation | `pdf_extractor.py`, `paragraph_splitter.py`, `cleaner.py`, `paragraphs.parquet`, exact & near-dedup, spot-check report | Pending |
+| **3** | Extraction & Segmentation | `pdf_extractor.py`, `paragraph_splitter.py`, `cleaner.py`, `paragraphs.parquet`, exact & near-dedup, spot-check report | Done |
 | **4** | Annotation Preparation | `docs/annotation_guideline.md`, `sampler.py`, blind `labeler_cli.py` | Pending |
 | **5** | Human Annotation & QA | 600–800 human labels, 10% re-annotation Cohen's kappa (`agreement.py`), exploration notebook | Pending |
 | **6** | Company-Based Split | `splits.py`, committed `data/splits/splits.json` (8 train / 2 val / 2 test), leakage unit tests | Pending |
 | **7** | CPU Baselines | E1 (TF-IDF + LogReg) & E2 (ClimateBERT detector) on val/test, metrics unit tests | Pending |
-| **8** | Cloud GPU Preparation | `scripts/check_gpu.py`, AMD Developer Cloud / Kaggle / Colab smoke test, private data transfer | Pending |
-| **9** | Transformer Fine-Tuning | E4 (DeBERTa-v3), E3 (ClimateBERT-F), optional E5 (ModernBERT), 3 seeds for best model | Pending |
+| **8** | Kaggle GPU Training Setup | Thin `notebooks/kaggle_runner.ipynb`, `scripts/check_gpu.py`, `scripts/smoke_test.sh`, `scripts/run_experiments.sh`, private Kaggle Dataset + Secrets, epoch resume, `reports/runs/` metrics | Pending |
+| **9** | Transformer Fine-Tuning (Kaggle T4 x2) | FP32 default, dynamic padding, batch 8 x accum 4, parallel `CUDA_VISIBLE_DEVICES=0/1` processes; E4 (DeBERTa-v3), E3 (ClimateBERT-F), optional E5 (ModernBERT); 3 seeds for best model | Pending |
 | **10** | Evaluation & Error Analysis | Single-run test benchmark, bootstrap 95% CI, latency/throughput, ablation (256 vs 512), manual error analysis | Pending |
 | **11** | Stage 1 Inference CLI | `python -m climatescope.inference.predict` outputting `climate_analysis.json` & `climate_paragraphs.csv` | Pending |
-| **12** | Packaging & Documentation | `Dockerfile`, full `pytest` suite, `README.md`, `data_card.md`, `model_card.md`, `evaluation_report.md` | Pending |
+| **12** | Packaging & Documentation | `Dockerfile` (CPU inference; Kaggle CUDA training note in README), full `pytest` suite, `README.md`, `data_card.md`, `model_card.md`, `evaluation_report.md` | Pending |
 | **13** | Stage 2 LLM Extraction & Summary | Structured climate JSON (Pydantic + evidence verification), selective Markdown table context from Stage-1 climate pages, evidence-grounded executive summary, token reduction report, 20–30 item manual eval | Pending |
 
 ---
 
 ## 5. Change Log
 
+- **2026-11-30:** Completed Phase 3 v2 extraction & cleaning pipeline (`4,681` paragraphs across 12 companies with `para_type` column: `4,528 body`, `49 index`, `43 footnote`, `42 disclaimer`, `19 quote`; cross-column/page merge, span-level bold heading split, superscript footnote stripping, 15,034-token corpus lexicon dehyphenation; `23/23` unit tests passing). Switched primary training environment to **Kaggle Notebook (GPU T4 x2)** with FP32 default, dynamic padding, batch 8 x grad_accum 4, thin `kaggle_runner.ipynb`, and parallel single-GPU runs (`CUDA_VISIBLE_DEVICES=0/1`); AMD Developer Cloud moved to optional.
 - **2026-11-29:** Replaced the 2 flagged PDFs (`metro_ag_2022`, `tesla_2022`) with 3 text-rich corporate reports (`shell_2022`, `woodside_energy_2022`, `rwe_2024`) -> **12 unique companies** (target split restored to **8 train / 2 val / 2 test**). Adopted **Option 2 Hybrid Architecture**: Stage 1 strictly uses clean narrative paragraphs; Stage 2 LLM layer adds selective Markdown table extraction on Stage-1 climate-positive pages only.
 - **2026-11-28:** Initialized `PROJECT_GOALS.md`. Confirmed **11 unique companies** (target split: 7 train / 2 val / 2 test) and formally adopted the **two-stage architecture** (High-Recall Fine-Tuned Classifier Filter -> LLM API Structured Extraction & Evidence-Grounded Summary).
