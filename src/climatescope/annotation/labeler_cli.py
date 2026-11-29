@@ -381,11 +381,16 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     cfg = load_config(args.config)
+    paths = cfg["paths"]
     pool_csv = resolve_path(
-        args.pool or cfg["paths"].get("annotation_pool_csv", "data/annotations/annotation_pool.csv")
+        args.pool
+        or paths.get("gold_pool_csv")
+        or paths.get("annotation_pool_csv", "data/annotations/annotation_pool.csv")
     )
     labels_csv = resolve_path(
-        args.out or cfg["paths"].get("annotations_csv", "data/annotations/labels.csv")
+        args.out
+        or paths.get("gold_labels_csv")
+        or paths.get("annotations_csv", "data/annotations/labels.csv")
     )
     run_labeler(
         pool_csv=pool_csv,

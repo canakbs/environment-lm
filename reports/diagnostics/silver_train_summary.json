@@ -1,0 +1,26 @@
+{
+  "pool_csv": "silver_train_pool.csv",
+  "out_csv": "silver_train_labels.csv",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "reasoning_effort": "low",
+  "pool_total": 452,
+  "labeled_total": 452,
+  "remaining": 0,
+  "label_1": 131,
+  "label_0": 321,
+  "positive_rate": 0.2898,
+  "confidence_counts": {
+    "high": 446,
+    "medium": 6,
+    "low": 0
+  },
+  "api_requests_this_run": 56,
+  "single_item_fallbacks_this_run": 0,
+  "usage_this_run": {
+    "prompt_tokens": 82862,
+    "completion_tokens": 25242,
+    "total_tokens": 108104
+  },
+  "elapsed_seconds_this_run": 720.4
+}

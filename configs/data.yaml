@@ -6,6 +6,10 @@ paths:
   processed_parquet: data/processed/paragraphs.parquet
   annotation_pool_csv: data/annotations/annotation_pool.csv
   annotations_csv: data/annotations/labels.csv
+  gold_pool_csv: data/annotations/gold_val_test_pool.csv
+  gold_labels_csv: data/annotations/gold_labels.csv
+  silver_train_pool_csv: data/annotations/silver_train_pool.csv
+  silver_train_labels_csv: data/annotations/silver_train_labels.csv
   splits_json: data/splits/splits.json
   diagnostics_dir: reports/diagnostics
   figures_dir: reports/figures
@@ -44,6 +48,23 @@ annotation:
     - Shell plc
     - Sims Limited
   unbiased_per_company: 90
+  gold_val_companies:
+    - Phillips 66
+    - Triple Flag Precious Metals
+  gold_test_companies:
+    - Shell plc
+    - Sims Limited
+  llm_labeling:
+    provider: groq
+    base_url: https://api.groq.com/openai/v1
+    api_key_env: GROQ_API_KEY
+    model: openai/gpt-oss-120b
+    reasoning_effort: low
+    temperature: 0.0
+    batch_size: 8
+    max_tokens: 1800
+    min_remaining_tokens_buffer: 2200
+    max_retries: 5
   climate_keywords:
     - climate
     - ghg

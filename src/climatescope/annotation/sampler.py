@@ -538,7 +538,68 @@ def run_sampler(
     )
     logger.info("Annotation pool written -> %s (%d paragraphs)", pool_csv, len(pool_df))
     logger.info("Sampling summary written -> %s and %s", summary_csv, summary_md)
+
+    # Optionally export separated Gold (human val+test) and Silver (LLM train) pools.
+    ann_cfg = cfg.get("annotation", {})
+    gold_val_companies = list(ann_cfg.get("gold_val_companies", []))
+    gold_test_companies = list(ann_cfg.get("gold_test_companies", []))
+    if gold_val_companies or gold_test_companies:
+        gold_pool_csv = resolve_path(
+            cfg["paths"].get("gold_pool_csv", "data/annotations/gold_val_test_pool.csv")
+        )
+        silver_pool_csv = resolve_path(
+            cfg["paths"].get("silver_train_pool_csv", "data/annotations/silver_train_pool.csv")
+        )
+        split_gold_silver_pools(
+            pool_df=pool_df,
+            gold_companies=gold_val_companies + gold_test_companies,
+            gold_pool_csv=gold_pool_csv,
+            silver_pool_csv=silver_pool_csv,
+        )
+
     return pool_df, summary_df
+
+
+def split_gold_silver_pools(
+    pool_df: pd.DataFrame,
+    gold_companies: Sequence[str],
+    gold_pool_csv: Path,
+    silver_pool_csv: Path,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Split a shuffled annotation pool into Gold (human val+test) and Silver (LLM train) CSVs.
+
+    Preserves the already-shuffled blind ordering within each output pool and verifies
+    strict company-level disjointness between Gold and Silver.
+    """
+    gold_set = set(gold_companies)
+    present_companies = set(pool_df["company"].unique())
+    unknown = sorted(gold_set - present_companies)
+    if unknown:
+        raise ValueError(f"Unknown gold_companies not in pool: {unknown}")
+
+    gold_df = pool_df[pool_df["company"].isin(gold_set)].reset_index(drop=True)
+    silver_df = pool_df[~pool_df["company"].isin(gold_set)].reset_index(drop=True)
+
+    assert not (set(gold_df["company"]) & set(silver_df["company"])), (
+        "Company overlap detected between Gold and Silver pools!"
+    )
+    assert len(gold_df) + len(silver_df) == len(pool_df)
+
+    gold_pool_csv.parent.mkdir(parents=True, exist_ok=True)
+    silver_pool_csv.parent.mkdir(parents=True, exist_ok=True)
+    gold_df.to_csv(gold_pool_csv, index=False, encoding="utf-8", quoting=csv.QUOTE_MINIMAL)
+    silver_df.to_csv(silver_pool_csv, index=False, encoding="utf-8", quoting=csv.QUOTE_MINIMAL)
+
+    logger.info(
+        "Split Gold/Silver pools -> Gold (%d rows, %d companies): %s | Silver (%d rows, %d companies): %s",
+        len(gold_df),
+        gold_df["company"].nunique(),
+        gold_pool_csv,
+        len(silver_df),
+        silver_df["company"].nunique(),
+        silver_pool_csv,
+    )
+    return gold_df, silver_df
 
 
 def parse_args() -> argparse.Namespace:

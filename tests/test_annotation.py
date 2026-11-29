@@ -3,20 +3,35 @@
 from __future__ import annotations
 
 import csv
+import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
 
+from climatescope.annotation.agreement import (
+    RELABEL_POOL_COLUMNS,
+    compute_agreement,
+    sample_relabel_subset,
+)
 from climatescope.annotation.labeler_cli import (
     LABEL_COLUMNS,
     load_existing_labels,
     run_labeler,
 )
+from climatescope.annotation.llm_labeler import (
+    SILVER_LABEL_COLUMNS,
+    LLMLabelerConfig,
+    parse_batch_response,
+    parse_duration_seconds,
+    run_llm_labeler,
+)
 from climatescope.annotation.sampler import (
     SamplingConfig,
     compute_company_quotas,
     sample_annotation_pool,
+    split_gold_silver_pools,
     write_sampling_summary,
 )
 
@@ -285,3 +300,191 @@ def test_labeler_cli_resume_and_review_skipped(tmp_path: Path) -> None:
     }
     saved = load_existing_labels(labels_csv)
     assert saved[pids[1]]["label"] == "0"
+
+
+def test_split_gold_silver_pools_disjoint_companies(tmp_path: Path) -> None:
+    df = _make_synthetic_corpus()
+    cfg = SamplingConfig(target_total=40, max_per_company=20, seed=42)
+    pool_df, _ = sample_annotation_pool(df, cfg)
+
+    gold_csv = tmp_path / "gold.csv"
+    silver_csv = tmp_path / "silver.csv"
+    gold_df, silver_df = split_gold_silver_pools(
+        pool_df=pool_df,
+        gold_companies=["Beta Tech"],
+        gold_pool_csv=gold_csv,
+        silver_pool_csv=silver_csv,
+    )
+    assert gold_csv.is_file()
+    assert silver_csv.is_file()
+    assert set(gold_df["company"]) == {"Beta Tech"}
+    assert "Beta Tech" not in set(silver_df["company"])
+    assert len(gold_df) + len(silver_df) == len(pool_df)
+
+
+def test_parse_duration_seconds_and_batch_response() -> None:
+    assert parse_duration_seconds("1.995s") == pytest.approx(1.995)
+    assert parse_duration_seconds("1m26.4s") == pytest.approx(86.4)
+    assert parse_duration_seconds("500ms") == pytest.approx(0.5)
+    assert parse_duration_seconds(None) == 0.0
+
+    # Valid + one invalid item + one missing ID -> salvages valid item and flags missing IDs.
+    raw = json.dumps(
+        {
+            "items": [
+                {"paragraph_id": "p1", "label": 1, "confidence": "high", "rationale": "Scope 1 GHG"},
+                {"paragraph_id": "p2", "label": 9, "confidence": "high", "rationale": "Bad label"},
+            ]
+        }
+    )
+    valid, missing = parse_batch_response(raw, ["p1", "p2", "p3"])
+    assert list(valid.keys()) == ["p1"]
+    assert valid["p1"].label == 1
+    assert missing == ["p2", "p3"]
+
+
+class _FakeRawResponse:
+    def __init__(self, content: str, rem_tokens: int = 6000) -> None:
+        self._content = content
+        self.headers = {
+            "x-ratelimit-remaining-tokens": str(rem_tokens),
+            "x-ratelimit-reset-tokens": "1.0s",
+        }
+
+    def parse(self) -> SimpleNamespace:
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content=self._content))],
+            usage=SimpleNamespace(prompt_tokens=100, completion_tokens=40, total_tokens=140),
+        )
+
+
+class _FakeOpenAIClient:
+    """Mock OpenAI client simulating a missing item in batch 1 and successful fallback + resume."""
+
+    def __init__(self) -> None:
+        self.calls: list[list[str]] = []
+        self.chat = SimpleNamespace(
+            completions=SimpleNamespace(
+                with_raw_response=SimpleNamespace(create=self._create)
+            )
+        )
+
+    def _create(self, **kwargs: object) -> _FakeRawResponse:
+        messages = kwargs["messages"]
+        user_msg = messages[1]["content"]
+        json_part = user_msg.split("\n\n", 1)[1]
+        batch = json.loads(json_part)
+        pids = [item["paragraph_id"] for item in batch]
+        self.calls.append(pids)
+
+        # On first multi-item call, omit the last item to verify single-item fallback.
+        returned_pids = pids[:-1] if len(self.calls) == 1 and len(pids) > 1 else pids
+        items = [
+            {
+                "paragraph_id": pid,
+                "label": 1 if pid.endswith("1") else 0,
+                "confidence": "high",
+                "rationale": "Mock guideline judgment",
+            }
+            for pid in returned_pids
+        ]
+        return _FakeRawResponse(json.dumps({"items": items}))
+
+
+def test_run_llm_labeler_batching_fallback_resume_and_gold_guardrail(tmp_path: Path) -> None:
+    pool_csv = tmp_path / "silver_pool.csv"
+    out_csv = tmp_path / "silver_labels.csv"
+    summary_json = tmp_path / "summary.json"
+    pids = _write_pool_csv(pool_csv, n=3)
+
+    cfg = LLMLabelerConfig(batch_size=2, min_remaining_tokens_buffer=1000)
+    fake_client = _FakeOpenAIClient()
+
+    # Guardrail: must refuse writing to gold_labels.csv.
+    with pytest.raises(ValueError, match="gold_labels.csv"):
+        run_llm_labeler(
+            pool_csv=pool_csv,
+            out_csv=tmp_path / "gold_labels.csv",
+            config=cfg,
+            client=fake_client,  # type: ignore[arg-type]
+            sleep_fn=lambda _: None,
+        )
+
+    # First run with limit=2: batch of 2 omits pid[1], triggers single-item fallback for pid[1].
+    stats1 = run_llm_labeler(
+        pool_csv=pool_csv,
+        out_csv=out_csv,
+        config=cfg,
+        limit=2,
+        client=fake_client,  # type: ignore[arg-type]
+        sleep_fn=lambda _: None,
+    )
+    assert stats1["labeled_total"] == 2
+    assert stats1["single_item_fallbacks_this_run"] == 1
+    assert stats1["remaining"] == 1
+
+    # Second run (resume): only pid[2] should be sent.
+    stats2 = run_llm_labeler(
+        pool_csv=pool_csv,
+        out_csv=out_csv,
+        config=cfg,
+        summary_json=summary_json,
+        client=fake_client,  # type: ignore[arg-type]
+        sleep_fn=lambda _: None,
+    )
+    assert stats2["labeled_total"] == 3
+    assert stats2["remaining"] == 0
+    assert stats2["api_requests_this_run"] == 1
+    assert summary_json.is_file()
+
+    saved = load_existing_labels(out_csv)
+    assert set(saved.keys()) == set(pids)
+    assert saved[pids[0]]["label"] == "1"
+    assert saved[pids[0]]["label_source"] == "llm_groq"
+    with out_csv.open("r", encoding="utf-8", newline="") as handle:
+        header = next(csv.reader(handle))
+    assert header == SILVER_LABEL_COLUMNS
+
+
+def test_agreement_compare_and_sample_relabel(tmp_path: Path) -> None:
+    ref_csv = tmp_path / "gold.csv"
+    pred_csv = tmp_path / "groq.csv"
+    summary_json = tmp_path / "agreement.json"
+    disagreements_csv = tmp_path / "disagreements.csv"
+    relabel_pool_csv = tmp_path / "relabel_pool.csv"
+
+    rows_ref = [
+        {"paragraph_id": f"p{i}", "company": "TestCo", "sector": "Energy", "page": str(i), "label": str(lbl), "note": "", "text": f"Text {i}"}
+        for i, lbl in enumerate([1, 1, 1, 0, 0, 0, 1, 0, 0, 1], start=1)
+    ]
+    # 1 disagreement on p10 (ref=1, pred=0) -> 9/10 agree -> kappa = 0.80.
+    rows_pred = [
+        {"paragraph_id": f"p{i}", "company": "TestCo", "sector": "Energy", "page": str(i), "label": str(lbl), "confidence": "high", "rationale": "r", "text": f"Text {i}"}
+        for i, lbl in enumerate([1, 1, 1, 0, 0, 0, 1, 0, 0, 0], start=1)
+    ]
+    for path, rows in ((ref_csv, rows_ref), (pred_csv, rows_pred)):
+        with path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
+            writer.writeheader()
+            writer.writerows(rows)
+
+    summary = compute_agreement(
+        ref_csv=ref_csv,
+        pred_csv=pred_csv,
+        summary_json=summary_json,
+        disagreements_csv=disagreements_csv,
+    )
+    assert summary["n_shared"] == 10
+    assert summary["n_disagreements"] == 1
+    assert summary["cohen_kappa"] == pytest.approx(0.8, abs=1e-4)
+    assert summary["accuracy"] == pytest.approx(0.9, abs=1e-4)
+    assert summary_json.is_file()
+    assert disagreements_csv.is_file()
+
+    sample_relabel_subset(gold_csv=ref_csv, out_pool_csv=relabel_pool_csv, fraction=0.20, seed=42)
+    with relabel_pool_csv.open("r", encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        assert reader.fieldnames == RELABEL_POOL_COLUMNS
+        assert "label" not in (reader.fieldnames or [])
+        relabel_rows = list(reader)
+    assert len(relabel_rows) == 2
