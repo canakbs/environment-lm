@@ -1,0 +1,13 @@
+document_id,filename,company,pages,total_words,avg_words_per_page,median_words_per_page,empty_pages,empty_page_ratio,avg_image_area_ratio,multi_column_page_ratio,needs_ocr_flag,status,flag_reason
+lanthanein_resources_2022,ASX_LNR_2022.pdf,Lanthanein Resources,16,2573,160.81,164.0,1,0.0625,0.1892,0.0,False,ok,
+sims_limited_2023,ASX_SGM_2023.pdf,Sims Limited,32,20937,654.28,730.0,2,0.0625,0.3339,0.9667,False,ok,
+whitehaven_coal_2023,ASX_WHC_2023.pdf,Whitehaven Coal,58,22223,383.16,411.0,2,0.0345,0.3546,0.8571,False,ok,
+danone_2022,danone_2022.pdf,Danone,31,11371,366.81,321.0,1,0.0323,0.3404,0.8333,False,ok,
+google_2024,NASDAQ_GOOG_2024.pdf,Google (Alphabet),86,52601,611.64,627.0,2,0.0233,0.2098,0.8452,False,ok,
+northern_oil_and_gas_2023,NYSE_NOG_2023.pdf,Northern Oil and Gas,32,9186,287.06,264.0,2,0.0625,0.9843,1.0,False,ok,
+phillips_66_2023,NYSE_PSX_2023.pdf,Phillips 66,88,29183,331.62,328.5,5,0.0568,0.2368,0.5422,False,ok,
+shell_2022,NYSE_SHEL_2022.pdf,Shell plc,91,41255,453.35,467.0,1,0.011,0.0605,0.1667,False,ok,
+woodside_energy_2022,NYSE_WDS_2022.pdf,Woodside Energy,128,55686,435.05,445.5,4,0.0312,0.2111,0.7742,False,ok,
+bayer_2025,OTC_BAYZF_2025.pdf,Bayer AG,157,108897,693.61,754.0,3,0.0191,0.0303,0.9805,False,ok,
+rwe_2024,OTC_RWNEF_2024.pdf,RWE AG,20,5086,254.3,209.5,5,0.25,0.2395,0.8667,False,ok,
+triple_flag_precious_metals_2022,TSX_TFPM_2022.pdf,Triple Flag Precious Metals,77,32270,419.09,389.0,1,0.013,0.2553,0.8421,False,ok,

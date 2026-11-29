@@ -43,14 +43,6 @@ reports:
     report_type: sustainability
     source_url: not_recorded
 
-  NASDAQ_TSLA_2022.pdf:
-    document_id: tesla_2022
-    company: Tesla
-    sector: Automotive
-    report_year: 2022
-    report_type: sustainability
-    source_url: not_recorded
-
   NYSE_NOG_2023.pdf:
     document_id: northern_oil_and_gas_2023
     company: Northern Oil and Gas
@@ -67,6 +59,22 @@ reports:
     report_type: sustainability
     source_url: not_recorded
 
+  NYSE_SHEL_2022.pdf:
+    document_id: shell_2022
+    company: Shell plc
+    sector: Energy
+    report_year: 2022
+    report_type: sustainability
+    source_url: not_recorded
+
+  NYSE_WDS_2022.pdf:
+    document_id: woodside_energy_2022
+    company: Woodside Energy
+    sector: Energy
+    report_year: 2022
+    report_type: sustainability
+    source_url: not_recorded
+
   OTC_BAYZF_2025.pdf:
     document_id: bayer_2025
     company: Bayer AG
@@ -75,12 +83,12 @@ reports:
     report_type: sustainability
     source_url: not_recorded
 
-  OTC_MTAGF_2022.pdf:
-    document_id: metro_ag_2022
-    company: METRO AG
-    sector: Consumer Staples
-    report_year: 2022
-    report_type: responsibility
+  OTC_RWNEF_2024.pdf:
+    document_id: rwe_2024
+    company: RWE AG
+    sector: Utilities
+    report_year: 2024
+    report_type: sustainability
     source_url: not_recorded
 
   TSX_TFPM_2022.pdf:

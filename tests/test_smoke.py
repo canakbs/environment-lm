@@ -20,7 +20,7 @@ def test_project_root_contains_pyproject() -> None:
 def test_load_data_config() -> None:
     cfg = load_config("configs/data.yaml")
     assert cfg["seed"] == 42
-    assert cfg["splits"]["train_companies"] == 7
+    assert cfg["splits"]["train_companies"] == 8
     assert cfg["splits"]["val_companies"] == 2
     assert cfg["splits"]["test_companies"] == 2
     raw_dir = resolve_path(cfg["paths"]["raw_pdfs_dir"])

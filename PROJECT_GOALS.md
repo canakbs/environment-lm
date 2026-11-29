@@ -12,12 +12,14 @@ Corporate sustainability, ESG, and responsibility reports routinely span **80–
 
 ```mermaid
 flowchart LR
-    A["Corporate ESG PDF (80-250 pages)"] --> B["PDF Extraction & Cleaning"]
+    A["Corporate ESG PDF (80-250 pages)"] --> B["Multi-Column Extraction & Cleaning"]
     B --> C["Traceable Paragraphs (page + paragraph_id)"]
     C --> D["Stage 1: Fine-Tuned Classifier (High-Recall Climate Gatekeeper)"]
     D -->|Not Climate-Related (0)| E["Filtered Out (~75-85% token reduction)"]
-    D -->|Climate-Related (1)| F["Climate Paragraphs + Confidence Scores"]
+    D -->|Climate-Related (1)| F["Climate Paragraphs + Positive Page IDs"]
+    F --> T["Selective Table Extractor (Markdown tables on climate pages only)"]
     F --> G["Stage 2: LLM API Synthesizer & Extractor"]
+    T --> G
     G --> H["Structured Climate JSON + Evidence-Grounded Executive Summary"]
 ```
 
@@ -32,16 +34,16 @@ flowchart LR
 ## 2. Core Objectives & Scope
 
 ### In Scope
-- **Data Engineering:** Diagnostic-driven PDF extraction, multi-column reading order, header/footer removal, deduplication, and traceable paragraph datasets across **11 distinct companies**.
+- **Data Engineering:** Diagnostic-driven PDF extraction, multi-column reading order, header/footer removal, deduplication, and traceable paragraph datasets across **12 distinct companies**.
 - **Rigorous Annotation:** Clear English annotation guidelines distinguishing **climate-related (1)** from **non-climate / general environmental (0)**, manual labeling (600–800 paragraphs), and intra-annotator agreement (Cohen's kappa).
-- **Leakage-Free Experimental Design:** Strict **company-based split** (target: 7 train / 2 validation / 2 test companies), ensuring zero text or company leakage into validation/test.
+- **Leakage-Free Experimental Design:** Strict **company-based split** (target: 8 train / 2 validation / 2 test companies), ensuring zero text or company leakage into validation/test.
 - **Model Benchmarking:** Comparing TF-IDF + Logistic Regression, zero-shot ClimateBERT detector, fine-tuned DeBERTa-v3-base, fine-tuned ClimateBERT-F, and optionally ModernBERT-base, with bootstrap 95% confidence intervals, multi-seed variance, ablation (256 vs 512 tokens), and manual error analysis.
-- **End-to-End Product Value:** CLI inference pipeline (`PDF -> climate paragraphs`) extended with a Stage 2 LLM API layer producing **structured climate target JSON** and an **evidence-grounded executive summary** plus measured **token reduction** statistics.
+- **End-to-End Product Value (Option 2 Hybrid):** CLI inference pipeline (`PDF -> climate paragraphs`) extended with a Stage 2 LLM API layer consuming Stage 1 climate-positive paragraphs **plus** selectively extracted Markdown tables (`find_tables()`/`pdfplumber`) from those climate-positive pages, producing **structured climate target JSON**, an **evidence-grounded executive summary**, and measured **token reduction** statistics.
 
 ### Out of Scope
 - Web frontend / UI dashboard
 - OCR for scanned/outlined-text PDFs (flagged and excluded/replaced during diagnostics)
-- Complex table extraction
+- Table extraction inside Stage 1 classifier training/evaluation (narrative paragraphs only; selective table extraction is reserved strictly for Stage 2 LLM context)
 - Multilingual reports (English only)
 - RAG / vector databases or 7B–8B LLM fine-tuning
 - Multi-company scoring / ranking platform
@@ -66,22 +68,23 @@ To keep labels scientifically consistent and ensure a fair comparison with `Clim
 | Phase | Name | Key Deliverables | Status |
 |---|---|---|---|
 | **0** | Repo & Environment Setup | Directory skeleton, `AGENTS.md`, `PROJECT_GOALS.md`, `pyproject.toml`, `requirements.txt`, `.gitignore`, YAML configs, seed/config/logging utils, smoke tests | Done |
-| **1** | Report Registration | `register_reports.py`, verified `data/metadata/reports.csv` (11 companies, SHA-256 hashes, pages, URLs) | Done |
-| **2** | PDF Diagnostics | `diagnostics.py`, `reports/diagnostics/pdf_diagnostics.csv`, flagging low-text/outlined PDFs | Pending |
+| **1** | Report Registration | `register_reports.py`, verified `data/metadata/reports.csv` (12 companies, SHA-256 hashes, pages, URLs) | Done |
+| **2** | PDF Diagnostics | `diagnostics.py`, `reports/diagnostics/pdf_diagnostics.csv`, flagging low-text/outlined PDFs | Done |
 | **3** | Extraction & Segmentation | `pdf_extractor.py`, `paragraph_splitter.py`, `cleaner.py`, `paragraphs.parquet`, exact & near-dedup, spot-check report | Pending |
 | **4** | Annotation Preparation | `docs/annotation_guideline.md`, `sampler.py`, blind `labeler_cli.py` | Pending |
 | **5** | Human Annotation & QA | 600–800 human labels, 10% re-annotation Cohen's kappa (`agreement.py`), exploration notebook | Pending |
-| **6** | Company-Based Split | `splits.py`, committed `data/splits/splits.json` (7 train / 2 val / 2 test), leakage unit tests | Pending |
+| **6** | Company-Based Split | `splits.py`, committed `data/splits/splits.json` (8 train / 2 val / 2 test), leakage unit tests | Pending |
 | **7** | CPU Baselines | E1 (TF-IDF + LogReg) & E2 (ClimateBERT detector) on val/test, metrics unit tests | Pending |
 | **8** | Cloud GPU Preparation | `scripts/check_gpu.py`, AMD Developer Cloud / Kaggle / Colab smoke test, private data transfer | Pending |
 | **9** | Transformer Fine-Tuning | E4 (DeBERTa-v3), E3 (ClimateBERT-F), optional E5 (ModernBERT), 3 seeds for best model | Pending |
 | **10** | Evaluation & Error Analysis | Single-run test benchmark, bootstrap 95% CI, latency/throughput, ablation (256 vs 512), manual error analysis | Pending |
 | **11** | Stage 1 Inference CLI | `python -m climatescope.inference.predict` outputting `climate_analysis.json` & `climate_paragraphs.csv` | Pending |
 | **12** | Packaging & Documentation | `Dockerfile`, full `pytest` suite, `README.md`, `data_card.md`, `model_card.md`, `evaluation_report.md` | Pending |
-| **13** | Stage 2 LLM Extraction & Summary | Structured climate JSON (Pydantic + evidence verification), evidence-grounded executive summary, token reduction report, 20–30 item manual eval | Pending |
+| **13** | Stage 2 LLM Extraction & Summary | Structured climate JSON (Pydantic + evidence verification), selective Markdown table context from Stage-1 climate pages, evidence-grounded executive summary, token reduction report, 20–30 item manual eval | Pending |
 
 ---
 
 ## 5. Change Log
 
+- **2026-11-29:** Replaced the 2 flagged PDFs (`metro_ag_2022`, `tesla_2022`) with 3 text-rich corporate reports (`shell_2022`, `woodside_energy_2022`, `rwe_2024`) -> **12 unique companies** (target split restored to **8 train / 2 val / 2 test**). Adopted **Option 2 Hybrid Architecture**: Stage 1 strictly uses clean narrative paragraphs; Stage 2 LLM layer adds selective Markdown table extraction on Stage-1 climate-positive pages only.
 - **2026-11-28:** Initialized `PROJECT_GOALS.md`. Confirmed **11 unique companies** (target split: 7 train / 2 val / 2 test) and formally adopted the **two-stage architecture** (High-Recall Fine-Tuned Classifier Filter -> LLM API Structured Extraction & Evidence-Grounded Summary).

@@ -34,7 +34,7 @@ deduplication:
   minhash_num_perm: 128
 
 splits:
-  train_companies: 7
+  train_companies: 8
   val_companies: 2
   test_companies: 2
   min_val_positives: 25
