@@ -4,6 +4,7 @@ paths:
   raw_pdfs_dir: data/raw
   metadata_csv: data/metadata/reports.csv
   processed_parquet: data/processed/paragraphs.parquet
+  annotation_pool_csv: data/annotations/annotation_pool.csv
   annotations_csv: data/annotations/labels.csv
   splits_json: data/splits/splits.json
   diagnostics_dir: reports/diagnostics
@@ -32,6 +33,59 @@ deduplication:
   exact: true
   near_duplicate_jaccard: 0.90
   minhash_num_perm: 128
+
+annotation:
+  target_total: 750
+  allowed_para_types:
+    - body
+  max_per_company: 70
+  random_ratio: 0.65
+  unbiased_companies:
+    - Shell plc
+    - Sims Limited
+  unbiased_per_company: 90
+  climate_keywords:
+    - climate
+    - ghg
+    - greenhouse
+    - co2
+    - co2e
+    - carbon
+    - emission
+    - emissions
+    - net-zero
+    - net zero
+    - decarbonize
+    - decarbonise
+    - decarbonization
+    - decarbonisation
+    - scope 1
+    - scope 2
+    - scope 3
+    - methane
+    - ch4
+    - tcfd
+    - issb
+    - sbti
+    - paris agreement
+    - global warming
+    - renewable energy
+    - renewable electricity
+    - energy transition
+    - clean energy
+    - low-carbon
+    - low carbon
+    - carbon-free
+    - ccs
+    - ccus
+    - carbon capture
+    - carbon offset
+    - carbon credit
+    - carbon pricing
+    - physical risk
+    - transition risk
+    - climate resilience
+    - fossil fuel
 
 splits:
   train_companies: 8

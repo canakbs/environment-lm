@@ -71,7 +71,7 @@ To keep labels scientifically consistent and ensure a fair comparison with `Clim
 | **1** | Report Registration | `register_reports.py`, verified `data/metadata/reports.csv` (12 companies, SHA-256 hashes, pages, URLs) | Done |
 | **2** | PDF Diagnostics | `diagnostics.py`, `reports/diagnostics/pdf_diagnostics.csv`, flagging low-text/outlined PDFs | Done |
 | **3** | Extraction & Segmentation | `pdf_extractor.py`, `paragraph_splitter.py`, `cleaner.py`, `paragraphs.parquet`, exact & near-dedup, spot-check report | Done |
-| **4** | Annotation Preparation | `docs/annotation_guideline.md`, `sampler.py`, blind `labeler_cli.py` | Pending |
+| **4** | Annotation Preparation | `docs/annotation_guideline.md`, `sampler.py`, blind `labeler_cli.py` | Done |
 | **5** | Human Annotation & QA | 600–800 human labels, 10% re-annotation Cohen's kappa (`agreement.py`), exploration notebook | Pending |
 | **6** | Company-Based Split | `splits.py`, committed `data/splits/splits.json` (8 train / 2 val / 2 test), leakage unit tests | Pending |
 | **7** | CPU Baselines | E1 (TF-IDF + LogReg) & E2 (ClimateBERT detector) on val/test, metrics unit tests | Pending |
@@ -86,6 +86,7 @@ To keep labels scientifically consistent and ensure a fair comparison with `Clim
 
 ## 5. Change Log
 
+- **2026-11-30 (Phase 4):** Finalized and approved `docs/annotation_guideline.md` (strictly climate-only rules + 18 sector-grounded edge cases). Implemented company-stratified `sampler.py` and blind `labeler_cli.py` with atomic persistence and 28/28 passing unit tests. Generated `750`-paragraph `body`-only annotation pool (`seed=42`) using Option A: 100% unbiased random sampling (`90`/company = `180` total) for designated holdout test companies (`Shell plc`, `Sims Limited`) and 65/35 hybrid sampling across the remaining 10 companies (`602` random, `148` keyword-enriched).
 - **2026-11-30:** Completed Phase 3 v2 extraction & cleaning pipeline (`4,681` paragraphs across 12 companies with `para_type` column: `4,528 body`, `49 index`, `43 footnote`, `42 disclaimer`, `19 quote`; cross-column/page merge, span-level bold heading split, superscript footnote stripping, 15,034-token corpus lexicon dehyphenation; `23/23` unit tests passing). Switched primary training environment to **Kaggle Notebook (GPU T4 x2)** with FP32 default, dynamic padding, batch 8 x grad_accum 4, thin `kaggle_runner.ipynb`, and parallel single-GPU runs (`CUDA_VISIBLE_DEVICES=0/1`); AMD Developer Cloud moved to optional.
 - **2026-11-29:** Replaced the 2 flagged PDFs (`metro_ag_2022`, `tesla_2022`) with 3 text-rich corporate reports (`shell_2022`, `woodside_energy_2022`, `rwe_2024`) -> **12 unique companies** (target split restored to **8 train / 2 val / 2 test**). Adopted **Option 2 Hybrid Architecture**: Stage 1 strictly uses clean narrative paragraphs; Stage 2 LLM layer adds selective Markdown table extraction on Stage-1 climate-positive pages only.
 - **2026-11-28:** Initialized `PROJECT_GOALS.md`. Confirmed **11 unique companies** (target split: 7 train / 2 val / 2 test) and formally adopted the **two-stage architecture** (High-Recall Fine-Tuned Classifier Filter -> LLM API Structured Extraction & Evidence-Grounded Summary).

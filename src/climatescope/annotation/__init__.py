@@ -1,1 +1,1 @@
-"""Sampling, blind CLI labeling, and intra-annotator agreement checks."""
+"""Annotation sampling, blind labeling CLI, and agreement QA utilities."""

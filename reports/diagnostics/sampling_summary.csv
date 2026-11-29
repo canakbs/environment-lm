@@ -1,0 +1,13 @@
+company,sector,available_body,corpus_kw_hits,corpus_kw_rate,sampling_stratum,sampled_total,sampled_random,sampled_keyword,sampled_kw_hit_count,sampled_kw_hit_rate
+Shell plc,Energy,387,128,0.3307,unbiased_random,90,90,0,26,0.2889
+Sims Limited,Industrials,229,46,0.2009,unbiased_random,90,90,0,19,0.2111
+Bayer AG,Healthcare,1255,154,0.1227,hybrid,59,38,21,23,0.3898
+Woodside Energy,Energy,705,104,0.1475,hybrid,59,38,21,30,0.5085
+Google (Alphabet),Technology,685,336,0.4905,hybrid,59,38,21,39,0.661
+Whitehaven Coal,Energy,351,72,0.2051,hybrid,59,38,21,28,0.4746
+Phillips 66,Energy,331,79,0.2387,hybrid,59,38,21,31,0.5254
+Triple Flag Precious Metals,Materials,289,50,0.173,hybrid,59,38,21,28,0.4746
+Danone,Consumer Staples,120,20,0.1667,hybrid,59,44,15,20,0.339
+Northern Oil and Gas,Energy,71,16,0.2254,hybrid,59,55,4,16,0.2712
+RWE AG,Utilities,66,8,0.1212,hybrid,59,56,3,8,0.1356
+Lanthanein Resources,Materials,39,4,0.1026,hybrid,39,39,0,4,0.1026
