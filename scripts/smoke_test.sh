@@ -38,6 +38,7 @@ python -m climatescope.training.train_transformer \
   --metrics-path "$SMOKE_DIR/classifier_metrics.json" \
   --max-steps 1 \
   --max-eval-batches 1 \
-  --num-train-epochs 1
+  --num-train-epochs 1 \
+  --no-benchmark-update
 
 echo "Phase 8 smoke tests passed."

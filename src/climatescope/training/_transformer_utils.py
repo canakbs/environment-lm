@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import math
+import os
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any, Sequence
@@ -11,7 +13,7 @@ from typing import Any, Sequence
 import torch
 from torch.utils.data import Dataset
 
-from climatescope.utils import set_seed
+from climatescope.utils import get_project_root, set_seed
 
 
 class TokenizedTextDataset(Dataset[dict[str, torch.Tensor]]):
@@ -106,6 +108,37 @@ def restore_training_checkpoint(
     return state
 
 
+def ensure_fp32_model(model: torch.nn.Module) -> torch.nn.Module:
+    """Force full FP32 weights/buffers (prevents silent fp16 Hub loads in transformers 5.x)."""
+    model.float()
+    config = getattr(model, "config", None)
+    if config is not None:
+        if hasattr(config, "dtype"):
+            config.dtype = "float32"
+        if hasattr(config, "torch_dtype"):
+            config.torch_dtype = "float32"
+    return model
+
+
+def prune_epoch_checkpoints(
+    destination: Path,
+    keep_checkpoint: Path | None = None,
+) -> list[Path]:
+    """Remove old `checkpoint-epoch-*` directories under `destination` to conserve disk."""
+    removed: list[Path] = []
+    if not destination.is_dir():
+        return removed
+    keep_resolved = keep_checkpoint.resolve() if keep_checkpoint is not None else None
+    for candidate in sorted(destination.glob("checkpoint-epoch-*")):
+        if not candidate.is_dir():
+            continue
+        if keep_resolved is not None and candidate.resolve() == keep_resolved:
+            continue
+        shutil.rmtree(candidate, ignore_errors=True)
+        removed.append(candidate)
+    return removed
+
+
 def write_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2, allow_nan=False), encoding="utf-8")
@@ -119,9 +152,23 @@ def get_git_commit_hash() -> str:
             capture_output=True,
             text=True,
         )
+        commit = result.stdout.strip()
+        if commit:
+            return commit
     except (OSError, subprocess.CalledProcessError):
-        return "unknown"
-    return result.stdout.strip() or "unknown"
+        pass
+
+    env_commit = os.environ.get("CLIMATESCOPE_COMMIT", "").strip()
+    if env_commit:
+        return env_commit[:7]
+
+    sha_file = get_project_root() / "COMMIT_SHA.txt"
+    if sha_file.is_file():
+        file_commit = sha_file.read_text(encoding="utf-8").strip()
+        if file_commit:
+            return file_commit[:7]
+
+    return "unknown"
 
 
 def perplexity(loss: float) -> float:

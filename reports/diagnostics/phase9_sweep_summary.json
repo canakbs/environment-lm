@@ -1,0 +1,145 @@
+{
+  "split": "val",
+  "test_split_accessed": false,
+  "n_val_runs_loaded": 3,
+  "dapt_mlm": {
+    "experiment_id": "E5_dapt_mlm",
+    "n_paragraphs": 3292,
+    "n_words": 195648,
+    "initial_eval_perplexity": 9.383873,
+    "best_eval_perplexity": 5.269159,
+    "final_eval_perplexity": 5.269159,
+    "global_step": 744
+  },
+  "best_lr_per_experiment": {
+    "E3": {
+      "experiment_id": "E3_climatebert_f",
+      "best_learning_rate": 2e-05,
+      "best_learning_rate_label": "2e-5",
+      "num_train_epochs": 5,
+      "best_epoch": 5,
+      "macro_f1": 0.8137,
+      "recall": 0.7347,
+      "precision": 0.8182,
+      "pr_auc": 0.9091,
+      "n_lrs_tested": 1
+    },
+    "E5a": {
+      "experiment_id": "E5a_distilroberta_no_dapt",
+      "best_learning_rate": 2e-05,
+      "best_learning_rate_label": "2e-5",
+      "num_train_epochs": 5,
+      "best_epoch": 5,
+      "macro_f1": 0.8708,
+      "recall": 0.898,
+      "precision": 0.8148,
+      "pr_auc": 0.9369,
+      "n_lrs_tested": 1
+    },
+    "E5b": {
+      "experiment_id": "E5b_distilroberta_own_dapt",
+      "best_learning_rate": 2e-05,
+      "best_learning_rate_label": "2e-5",
+      "num_train_epochs": 5,
+      "best_epoch": 5,
+      "macro_f1": 0.8969,
+      "recall": 0.9388,
+      "precision": 0.8364,
+      "pr_auc": 0.9482,
+      "n_lrs_tested": 1
+    }
+  },
+  "lr_sweep_runs": {
+    "E3": [
+      {
+        "path": "E3_climatebert_f\\seed_42\\val_metrics.json",
+        "experiment_key": "E3",
+        "experiment_id": "E3_climatebert_f",
+        "benchmark_experiment_id": "E3_climatebert_f",
+        "base_model_name": "climatebert/distilroberta-base-climate-f",
+        "run_tag": "",
+        "seed": 42,
+        "learning_rate": 2e-05,
+        "learning_rate_label": "2e-5",
+        "max_length": 512,
+        "num_train_epochs": 5,
+        "best_epoch": 5,
+        "macro_f1": 0.8137,
+        "recall": 0.7347,
+        "precision": 0.8182,
+        "f1_pos": 0.7742,
+        "accuracy": 0.822,
+        "pr_auc": 0.9091,
+        "val_loss": 0.370675,
+        "val_threshold_analysis": {},
+        "git_commit": "unknown"
+      }
+    ],
+    "E5a": [
+      {
+        "path": "E5a_distilroberta_no_dapt\\seed_42\\val_metrics.json",
+        "experiment_key": "E5a",
+        "experiment_id": "E5a_distilroberta_no_dapt",
+        "benchmark_experiment_id": "E5a_distilroberta_no_dapt",
+        "base_model_name": "distilroberta-base",
+        "run_tag": "",
+        "seed": 42,
+        "learning_rate": 2e-05,
+        "learning_rate_label": "2e-5",
+        "max_length": 512,
+        "num_train_epochs": 5,
+        "best_epoch": 5,
+        "macro_f1": 0.8708,
+        "recall": 0.898,
+        "precision": 0.8148,
+        "f1_pos": 0.8544,
+        "accuracy": 0.8729,
+        "pr_auc": 0.9369,
+        "val_loss": 0.287902,
+        "val_threshold_analysis": {},
+        "git_commit": "unknown"
+      }
+    ],
+    "E5b": [
+      {
+        "path": "E5b_distilroberta_own_dapt\\seed_42\\val_metrics.json",
+        "experiment_key": "E5b",
+        "experiment_id": "E5b_distilroberta_own_dapt",
+        "benchmark_experiment_id": "E5b_distilroberta_own_dapt",
+        "base_model_name": "distilroberta-base",
+        "run_tag": "",
+        "seed": 42,
+        "learning_rate": 2e-05,
+        "learning_rate_label": "2e-5",
+        "max_length": 512,
+        "num_train_epochs": 5,
+        "best_epoch": 5,
+        "macro_f1": 0.8969,
+        "recall": 0.9388,
+        "precision": 0.8364,
+        "f1_pos": 0.8846,
+        "accuracy": 0.8983,
+        "pr_auc": 0.9482,
+        "val_loss": 0.244378,
+        "val_threshold_analysis": {},
+        "git_commit": "unknown"
+      }
+    ]
+  },
+  "multiseed_summaries": [],
+  "max_length_ablations": [],
+  "overall_best_val": {
+    "source": "single_seed_val",
+    "experiment_key": "E5b",
+    "experiment_id": "E5b_distilroberta_own_dapt",
+    "best_learning_rate": 2e-05,
+    "best_learning_rate_label": "2e-5",
+    "num_train_epochs": 5,
+    "best_epoch": 5,
+    "macro_f1": 0.8969,
+    "recall": 0.9388,
+    "precision": 0.8364,
+    "pr_auc": 0.9482,
+    "n_lrs_tested": 1
+  }
+}

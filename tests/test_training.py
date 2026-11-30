@@ -14,14 +14,22 @@ from torch.utils.data import DataLoader
 
 from climatescope.training._transformer_utils import (
     TokenizedTextDataset,
+    ensure_fp32_model,
+    get_git_commit_hash,
+    prune_epoch_checkpoints,
     restore_training_checkpoint,
     save_training_checkpoint,
 )
 from climatescope.training.export_dapt_corpus import build_train_only_corpus
+from climatescope.training.summarize_phase9 import (
+    build_phase9_summary,
+    render_markdown_summary,
+)
 from climatescope.training.train_dapt_mlm import validate_train_only_companies
 from climatescope.training.train_transformer import (
     _evaluate_classifier,
     _load_train_val_frames,
+    _sanitize_run_tag,
 )
 
 
@@ -245,3 +253,121 @@ def test_epoch_checkpoint_restores_optimizer_scheduler_and_rng(tmp_path: Path) -
     assert resumed_optimizer.param_groups[0]["lr"] == pytest.approx(
         optimizer.param_groups[0]["lr"]
     )
+
+
+def test_ensure_fp32_model_casts_fp16_weights_and_config() -> None:
+    model = TinyClassifier().half()
+    model.config = SimpleNamespace(dtype="float16", torch_dtype="float16")
+    assert next(model.parameters()).dtype == torch.float16
+
+    ensure_fp32_model(model)
+
+    assert all(p.dtype == torch.float32 for p in model.parameters())
+    assert model.config.dtype == "float32"
+    assert model.config.torch_dtype == "float32"
+
+
+def test_prune_epoch_checkpoints_preserves_best_model_and_kept_epoch(tmp_path: Path) -> None:
+    best_dir = tmp_path / "best_model"
+    ep1 = tmp_path / "checkpoint-epoch-1"
+    ep2 = tmp_path / "checkpoint-epoch-2"
+    ep3 = tmp_path / "checkpoint-epoch-3"
+    for directory in (best_dir, ep1, ep2, ep3):
+        directory.mkdir()
+        (directory / "dummy.txt").write_text("ok", encoding="utf-8")
+
+    removed = prune_epoch_checkpoints(tmp_path, keep_checkpoint=ep3)
+    assert {p.name for p in removed} == {"checkpoint-epoch-1", "checkpoint-epoch-2"}
+    assert best_dir.is_dir()
+    assert ep3.is_dir()
+
+    removed_all = prune_epoch_checkpoints(tmp_path, keep_checkpoint=None)
+    assert {p.name for p in removed_all} == {"checkpoint-epoch-3"}
+    assert best_dir.is_dir()
+
+
+def test_git_commit_hash_uses_env_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    def _fail_run(*args: Any, **kwargs: Any) -> Any:
+        raise OSError("git unavailable")
+
+    monkeypatch.setattr("climatescope.training._transformer_utils.subprocess.run", _fail_run)
+    monkeypatch.setenv("CLIMATESCOPE_COMMIT", "abcdef1234567890")
+    assert get_git_commit_hash() == "abcdef1"
+
+
+def test_summarize_phase9_aggregates_lr_sweep_multiseed_and_ablation(tmp_path: Path) -> None:
+    def _write_run(
+        rel: str,
+        exp_key: str,
+        exp_id: str,
+        seed: int,
+        lr: float,
+        max_len: int,
+        macro_f1: float,
+        recall: float,
+        test_accessed: bool = False,
+    ) -> None:
+        path = tmp_path / rel / "val_metrics.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            json.dumps(
+                {
+                    "experiment_id": exp_id,
+                    "experiment_key": exp_key,
+                    "seed": seed,
+                    "split": "val",
+                    "test_split_accessed": test_accessed,
+                    "best_epoch": 5,
+                    "training_config": {
+                        "learning_rate": lr,
+                        "max_length": max_len,
+                        "num_train_epochs": 5,
+                    },
+                    "val_metrics": {
+                        "macro_f1": macro_f1,
+                        "recall": recall,
+                        "precision": 0.85,
+                        "f1_pos": 0.88,
+                        "accuracy": 0.90,
+                        "pr_auc": 0.95,
+                        "loss": 0.25,
+                    },
+                    "git_commit": "abc1234",
+                }
+            ),
+            encoding="utf-8",
+        )
+
+    _write_run("E5b/lr_1e-5/seed_42", "E5b", "E5b_distilroberta_own_dapt", 42, 1e-5, 512, 0.86, 0.88)
+    _write_run("E5b/lr_3e-5/seed_42", "E5b", "E5b_distilroberta_own_dapt", 42, 3e-5, 512, 0.91, 0.94)
+    _write_run("E5b/lr_3e-5/seed_123", "E5b", "E5b_distilroberta_own_dapt", 123, 3e-5, 512, 0.89, 0.92)
+    _write_run("E5b/lr_3e-5/seed_2025", "E5b", "E5b_distilroberta_own_dapt", 2025, 3e-5, 512, 0.90, 0.93)
+    _write_run("E5b/lr_3e-5_maxlen_256/seed_42", "E5b", "E5b_distilroberta_own_dapt", 42, 3e-5, 256, 0.87, 0.90)
+
+    summary = build_phase9_summary(tmp_path)
+    assert summary["test_split_accessed"] is False
+    assert summary["best_lr_per_experiment"]["E5b"]["best_learning_rate"] == pytest.approx(3e-5)
+    assert len(summary["multiseed_summaries"]) == 1
+    ms = summary["multiseed_summaries"][0]
+    assert ms["seeds"] == [42, 123, 2025]
+    assert ms["macro_f1"]["mean"] == pytest.approx(0.9, abs=1e-4)
+    assert len(summary["max_length_ablations"]) == 1
+    md = render_markdown_summary(summary)
+    assert "3e-5" in md and "256" in md
+
+    # Reject any leaked test record.
+    _write_run("E3/leak/seed_42", "E3", "E3_climatebert_f", 42, 2e-5, 512, 0.80, 0.75, test_accessed=True)
+    with pytest.raises(ValueError, match="leakage"):
+        build_phase9_summary(tmp_path)
+
+
+def test_sanitize_run_tag_and_kaggle_runner_notebook_valid_json() -> None:
+    assert _sanitize_run_tag("lr_3e-5") == "lr_3e-5"
+    assert _sanitize_run_tag("lr 3e-5 / ep8") == "lr_3e-5_ep8"
+    assert _sanitize_run_tag(None) == ""
+
+    nb_path = Path(__file__).resolve().parents[1] / "notebooks" / "kaggle_runner.ipynb"
+    notebook = json.loads(nb_path.read_text(encoding="utf-8"))
+    assert notebook["nbformat"] == 4
+    assert len(notebook["cells"]) >= 9
+

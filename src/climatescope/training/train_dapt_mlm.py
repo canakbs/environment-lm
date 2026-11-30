@@ -20,9 +20,11 @@ from torch.utils.data import DataLoader, Subset
 
 from climatescope.training._transformer_utils import (
     TokenizedTextDataset,
+    ensure_fp32_model,
     get_device,
     get_git_commit_hash,
     perplexity,
+    prune_epoch_checkpoints,
     restore_training_checkpoint,
     save_training_checkpoint,
     seed_everything,
@@ -116,11 +118,42 @@ def run_dapt(
     max_steps: int | None = None,
     max_eval_batches: int | None = None,
     num_train_epochs: int | None = None,
+    skip_if_exists: bool = False,
+    keep_last_checkpoint: bool | None = None,
+    cleanup_checkpoints_on_finish: bool | None = None,
 ) -> dict[str, Any]:
     """Train MLM on a deterministic 90/10 split of train-company paragraphs."""
     cfg = load_config(config_path)
     dapt = cfg["dapt"]
     actual_seed = int(seed if seed is not None else cfg.get("seed", 42))
+    destination = resolve_path(
+        output_dir
+        or Path(cfg["paths"]["artifacts_dir"])
+        / str(dapt["experiment_id"])
+        / f"seed_{actual_seed}"
+    )
+    report_file = resolve_path(
+        metrics_path
+        or Path(cfg["paths"]["runs_dir"])
+        / str(dapt["experiment_id"])
+        / f"seed_{actual_seed}"
+        / "mlm_metrics.json"
+    )
+    if (
+        skip_if_exists
+        and resume_from_checkpoint is None
+        and (destination / "best_model").is_dir()
+        and report_file.is_file()
+    ):
+        cached = json.loads(report_file.read_text(encoding="utf-8"))
+        logger.info(
+            "Skipping Mini-DAPT (%s, seed=%d): existing best_model & metrics found (best_perplexity=%.4f).",
+            dapt["experiment_id"],
+            actual_seed,
+            float(cached.get("best_eval_perplexity", 0.0)),
+        )
+        return cached
+
     seed_everything(actual_seed)
 
     data_path = resolve_path(corpus_path or cfg["paths"]["dapt_corpus"])
@@ -195,7 +228,8 @@ def run_dapt(
     warmup_steps = int(total_steps * float(dapt.get("warmup_ratio", 0.0)))
 
     device = get_device()
-    model.to(device)
+    ensure_fp32_model(model).to(device)
+    model_dtype = next(model.parameters()).dtype
     optimizer = torch.optim.AdamW(
         model.parameters(),
         lr=float(dapt["learning_rate"]),
@@ -215,26 +249,24 @@ def run_dapt(
         train_loss_history = list(state.get("train_loss_history", []))
         initial_eval_loss = state.get("initial_eval_loss")
 
-    destination = resolve_path(
-        output_dir
-        or Path(cfg["paths"]["artifacts_dir"])
-        / str(dapt["experiment_id"])
-        / f"seed_{actual_seed}"
+    keep_last = (
+        bool(keep_last_checkpoint)
+        if keep_last_checkpoint is not None
+        else bool(dapt.get("keep_last_checkpoint", True))
     )
-    report_file = resolve_path(
-        metrics_path
-        or Path(cfg["paths"]["runs_dir"])
-        / str(dapt["experiment_id"])
-        / f"seed_{actual_seed}"
-        / "mlm_metrics.json"
+    cleanup_on_finish = (
+        bool(cleanup_checkpoints_on_finish)
+        if cleanup_checkpoints_on_finish is not None
+        else bool(dapt.get("cleanup_checkpoints_on_finish", True))
     )
     if initial_eval_loss is None:
         initial_eval_loss = _evaluate_mlm(
             model, val_loader, device, actual_seed, max_eval_batches
         )
     logger.info(
-        "MLM start | device=%s | train=%d | val=%d | train companies=%d | initial perplexity=%.4f",
+        "MLM start | device=%s | dtype=%s | train=%d | val=%d | train companies=%d | initial perplexity=%.4f",
         device,
+        model_dtype,
         len(train_indices),
         len(val_indices),
         len(train_companies),
@@ -293,6 +325,8 @@ def run_dapt(
                 "train_loss_history": [*train_loss_history],
             },
         )
+        if keep_last:
+            prune_epoch_checkpoints(destination, keep_checkpoint=checkpoint)
         logger.info(
             "MLM epoch %d/%d | train loss=%.4f | eval loss=%.4f | eval perplexity=%.4f",
             epoch + 1,
@@ -309,6 +343,8 @@ def run_dapt(
     )
     if not (destination / "best_model").is_dir():
         raise RuntimeError("No best MLM checkpoint was produced.")
+    if cleanup_on_finish:
+        prune_epoch_checkpoints(destination, keep_checkpoint=None)
     metrics = {
         "experiment_id": str(dapt["experiment_id"]),
         "seed": actual_seed,
@@ -347,6 +383,9 @@ def main() -> None:
     parser.add_argument("--max-steps", type=int)
     parser.add_argument("--max-eval-batches", type=int)
     parser.add_argument("--num-train-epochs", type=int)
+    parser.add_argument("--skip-if-exists", action="store_true")
+    parser.add_argument("--keep-all-checkpoints", action="store_true")
+    parser.add_argument("--keep-checkpoints-on-finish", action="store_true")
     args = parser.parse_args()
     run_dapt(
         config_path=args.config,
@@ -358,6 +397,9 @@ def main() -> None:
         max_steps=args.max_steps,
         max_eval_batches=args.max_eval_batches,
         num_train_epochs=args.num_train_epochs,
+        skip_if_exists=args.skip_if_exists,
+        keep_last_checkpoint=False if args.keep_all_checkpoints else None,
+        cleanup_checkpoints_on_finish=False if args.keep_checkpoints_on_finish else None,
     )
 
 
