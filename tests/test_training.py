@@ -257,14 +257,33 @@ def test_epoch_checkpoint_restores_optimizer_scheduler_and_rng(tmp_path: Path) -
 
 def test_ensure_fp32_model_casts_fp16_weights_and_config() -> None:
     model = TinyClassifier().half()
-    model.config = SimpleNamespace(dtype="float16", torch_dtype="float16")
+    model.config = SimpleNamespace(dtype="float16")
     assert next(model.parameters()).dtype == torch.float16
 
     ensure_fp32_model(model)
 
     assert all(p.dtype == torch.float32 for p in model.parameters())
     assert model.config.dtype == "float32"
-    assert model.config.torch_dtype == "float32"
+
+
+def test_val_ci95_and_threshold_analysis_call_signatures() -> None:
+    import numpy as np
+    from climatescope.evaluation.metrics import (
+        bootstrap_confidence_intervals,
+        find_best_threshold,
+    )
+
+    y_true = np.array([0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1], dtype=int)
+    y_prob = np.array([0.05, 0.1, 0.2, 0.3, 0.4, 0.6, 0.45, 0.65, 0.75, 0.85, 0.9, 0.95], dtype=float)
+    y_pred = (y_prob >= 0.5).astype(int)
+
+    ci95 = bootstrap_confidence_intervals(y_true, y_pred, y_prob, n_bootstrap=50, seed=42)
+    assert "macro_f1" in ci95 and "pr_auc" in ci95
+
+    best_f1 = find_best_threshold(y_true, y_prob, metric="macro_f1")
+    recall_90 = find_best_threshold(y_true, y_prob, metric="macro_f1", min_recall=0.90)
+    assert 0.1 <= best_f1["threshold"] <= 0.9
+    assert recall_90["metrics"]["recall"] >= 0.90
 
 
 def test_prune_epoch_checkpoints_preserves_best_model_and_kept_epoch(tmp_path: Path) -> None:

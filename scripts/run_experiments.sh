@@ -15,19 +15,19 @@ DAPT_BEST_MODEL="${DAPT_BEST_MODEL:-artifacts/E5_dapt_mlm/seed_42/best_model}"
 # Configurable sweep / multi-seed / ablation knobs
 SWEEP_EXPERIMENTS="${SWEEP_EXPERIMENTS:-E5b E5a E3 E4}"
 SWEEP_LRS="${SWEEP_LRS:-1e-5 2e-5 3e-5}"
-SWEEP_EPOCHS="${SWEEP_EPOCHS:-5}"
+SWEEP_EPOCHS="${SWEEP_EPOCHS:-8}"
 ALLOW_E4_FAILURE="${ALLOW_E4_FAILURE:-1}"
 
 # Space-separated EXPERIMENT:LR specs for 3-seed confirmation, e.g. "E5b:3e-5 E5a:2e-5 E3:3e-5"
 FINAL_SPECS="${FINAL_SPECS:-E5b:2e-5 E5a:2e-5 E3:2e-5}"
 FINAL_SEEDS="${FINAL_SEEDS:-42 123 2025}"
-FINAL_EPOCHS="${FINAL_EPOCHS:-5}"
+FINAL_EPOCHS="${FINAL_EPOCHS:-8}"
 
 ABLATION_EXPERIMENT="${ABLATION_EXPERIMENT:-E5b}"
 ABLATION_LR="${ABLATION_LR:-2e-5}"
 ABLATION_MAX_LENGTH="${ABLATION_MAX_LENGTH:-256}"
 ABLATION_SEEDS="${ABLATION_SEEDS:-42 123 2025}"
-ABLATION_EPOCHS="${ABLATION_EPOCHS:-5}"
+ABLATION_EPOCHS="${ABLATION_EPOCHS:-8}"
 
 case "$STAGE" in
   dapt|models|e4|lr_sweep|multiseed|ablation|summarize|all) ;;
@@ -135,7 +135,7 @@ run_lr_sweep() {
   for exp in $SWEEP_EXPERIMENTS; do
     for lr in $SWEEP_LRS; do
       local tag="lr_${lr}"
-      if [[ "$SWEEP_EPOCHS" != "5" ]]; then
+      if [[ "$SWEEP_EPOCHS" != "8" ]]; then
         tag="lr_${lr}_ep${SWEEP_EPOCHS}"
       fi
       run_one_classifier "$exp" 42 "$lr" "$tag" "$SWEEP_EPOCHS" 512
@@ -152,7 +152,7 @@ run_multiseed() {
     local exp="${spec%%:*}"
     local lr="${spec#*:}"
     local tag="lr_${lr}"
-    if [[ "$FINAL_EPOCHS" != "5" ]]; then
+    if [[ "$FINAL_EPOCHS" != "8" ]]; then
       tag="lr_${lr}_ep${FINAL_EPOCHS}"
     fi
     for seed in $FINAL_SEEDS; do

@@ -112,11 +112,8 @@ def ensure_fp32_model(model: torch.nn.Module) -> torch.nn.Module:
     """Force full FP32 weights/buffers (prevents silent fp16 Hub loads in transformers 5.x)."""
     model.float()
     config = getattr(model, "config", None)
-    if config is not None:
-        if hasattr(config, "dtype"):
-            config.dtype = "float32"
-        if hasattr(config, "torch_dtype"):
-            config.torch_dtype = "float32"
+    if config is not None and hasattr(config, "dtype"):
+        config.dtype = "float32"
     return model
 
 

@@ -336,6 +336,7 @@ def run_training(
     )
     best_model_dir = destination / "best_model"
     early_stopping_patience = int(train_cfg["early_stopping_patience"])
+    min_epochs = min(epochs, int(train_cfg.get("min_epochs", 5)))
     started = time.perf_counter()
     stopped = False
 
@@ -429,7 +430,7 @@ def run_training(
             val_metrics["recall"],
             val_metrics["precision"],
         )
-        if stopped or stale_epochs >= early_stopping_patience:
+        if stopped or (epoch + 1 >= min_epochs and stale_epochs >= early_stopping_patience):
             break
     if not best_model_dir.is_dir():
         raise RuntimeError("No best classifier checkpoint was produced.")
@@ -446,18 +447,19 @@ def run_training(
     val_ci95: dict[str, dict[str, float]] = {}
     val_threshold_analysis: dict[str, Any] = {}
     if max_eval_batches is None and len(y_val_true) >= 10:
+        y_val_pred = (y_val_prob >= 0.5).astype(int)
         val_ci95 = bootstrap_confidence_intervals(
             y_val_true,
+            y_val_pred,
             y_val_prob,
-            threshold=0.5,
             seed=actual_seed,
         )
         val_threshold_analysis = {
             "best_macro_f1": find_best_threshold(
-                y_val_true, y_val_prob, optimize="macro_f1"
+                y_val_true, y_val_prob, metric="macro_f1"
             ),
             "recall_ge_90": find_best_threshold(
-                y_val_true, y_val_prob, optimize="macro_f1", min_recall=0.90
+                y_val_true, y_val_prob, metric="macro_f1", min_recall=0.90
             ),
         }
 
