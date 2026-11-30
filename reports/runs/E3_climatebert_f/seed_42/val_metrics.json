@@ -1,0 +1,184 @@
+{
+  "experiment_id": "E3_climatebert_f",
+  "experiment_key": "E3",
+  "seed": 42,
+  "base_model_name": "climatebert/distilroberta-base-climate-f",
+  "initialization_checkpoint": "",
+  "split": "val",
+  "threshold": 0.5,
+  "best_epoch": 5,
+  "best_macro_f1": 0.8137,
+  "training_config": {
+    "max_length": 512,
+    "dynamic_padding": true,
+    "per_device_train_batch_size": 8,
+    "per_device_eval_batch_size": 16,
+    "gradient_accumulation_steps": 4,
+    "num_train_epochs": 5,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.06,
+    "lr_scheduler_type": "linear",
+    "early_stopping_patience": 2,
+    "fp16": false,
+    "bf16": false
+  },
+  "val_metrics": {
+    "n_samples": 118,
+    "n_positives": 49,
+    "n_pred_positives": 44,
+    "accuracy": 0.822,
+    "precision": 0.8182,
+    "recall": 0.7347,
+    "f1_pos": 0.7742,
+    "macro_f1": 0.8137,
+    "pr_auc": 0.9091,
+    "roc_auc": 0.9296,
+    "confusion_matrix": {
+      "tn": 61,
+      "fp": 8,
+      "fn": 13,
+      "tp": 36
+    },
+    "loss": 0.370675
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.632363,
+      "val_metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 0,
+        "accuracy": 0.5847,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_pos": 0.0,
+        "macro_f1": 0.369,
+        "pr_auc": 0.5975,
+        "roc_auc": 0.698,
+        "confusion_matrix": {
+          "tn": 69,
+          "fp": 0,
+          "fn": 49,
+          "tp": 0
+        },
+        "loss": 0.679699
+      }
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.575358,
+      "val_metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 0,
+        "accuracy": 0.5847,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_pos": 0.0,
+        "macro_f1": 0.369,
+        "pr_auc": 0.8089,
+        "roc_auc": 0.8104,
+        "confusion_matrix": {
+          "tn": 69,
+          "fp": 0,
+          "fn": 49,
+          "tp": 0
+        },
+        "loss": 0.670095
+      }
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.479464,
+      "val_metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 14,
+        "accuracy": 0.7034,
+        "precision": 1.0,
+        "recall": 0.2857,
+        "f1_pos": 0.4444,
+        "macro_f1": 0.6211,
+        "pr_auc": 0.8719,
+        "roc_auc": 0.8846,
+        "confusion_matrix": {
+          "tn": 69,
+          "fp": 0,
+          "fn": 35,
+          "tp": 14
+        },
+        "loss": 0.535917
+      }
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.345807,
+      "val_metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 36,
+        "accuracy": 0.822,
+        "precision": 0.8889,
+        "recall": 0.6531,
+        "f1_pos": 0.7529,
+        "macro_f1": 0.8069,
+        "pr_auc": 0.8998,
+        "roc_auc": 0.9201,
+        "confusion_matrix": {
+          "tn": 65,
+          "fp": 4,
+          "fn": 17,
+          "tp": 32
+        },
+        "loss": 0.406642
+      }
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.265053,
+      "val_metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 44,
+        "accuracy": 0.822,
+        "precision": 0.8182,
+        "recall": 0.7347,
+        "f1_pos": 0.7742,
+        "macro_f1": 0.8137,
+        "pr_auc": 0.9091,
+        "roc_auc": 0.9296,
+        "confusion_matrix": {
+          "tn": 61,
+          "fp": 8,
+          "fn": 13,
+          "tp": 36
+        },
+        "loss": 0.370675
+      }
+    }
+  ],
+  "n_train": 452,
+  "n_val": 118,
+  "train_companies": [
+    "Bayer AG",
+    "Danone",
+    "Google (Alphabet)",
+    "Lanthanein Resources",
+    "Northern Oil and Gas",
+    "RWE AG",
+    "Whitehaven Coal",
+    "Woodside Energy"
+  ],
+  "val_companies": [
+    "Phillips 66",
+    "Triple Flag Precious Metals"
+  ],
+  "test_split_accessed": false,
+  "device": "cuda",
+  "training_seconds": 43.886,
+  "git_commit": "unknown",
+  "best_model_dir": "/kaggle/working/environment-lm/artifacts/E3_climatebert_f/seed_42/best_model",
+  "external_metrics": null
+}

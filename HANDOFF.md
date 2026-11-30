@@ -125,7 +125,44 @@
 
 ---
 
-## 4. Suggested Prompt to Start Session 3
+## 4. Session 3 Actual Status and Continuation Plan
+
+The Kaggle human gate and the first Phase 9 single-seed matrix have now been executed.
+
+### Kaggle setup and smoke verification
+
+- Private Kaggle dataset `climatescope-data` was attached with the required data files plus a source snapshot because the GitHub repository is private and cannot be cloned anonymously from Kaggle.
+- Kaggle was configured with GPU T4 x2 and Internet enabled.
+- The notebook used the pinned source commit `19ea7530a1b9a6db8b7db539d6d8fae44705e6b7`.
+- The uploaded source directory was discovered under `/kaggle/input`; the runner copied it into `/kaggle/working/environment-lm`. Shell scripts were normalized from CRLF to LF before Bash execution.
+- The CUDA smoke test passed.
+
+### Phase 9 executed results (seed 42, validation only)
+
+| Experiment | Result | Macro F1 | Positive Recall | Positive Precision |
+|---|---|---:|---:|---:|
+| E3 ClimateBERT-F | completed | `0.8137` | `0.7347` | `0.8182` |
+| E4 DeBERTa-v3-base | failed on Kaggle T4 | — | — | — |
+| E5a DistilRoBERTa, no DAPT | completed | `0.8708` | `0.8980` | `0.8148` |
+| E5b DistilRoBERTa + own Mini-DAPT | completed | `0.8969` | `0.9388` | `0.8364` |
+
+Mini-DAPT completed on the train-only corpus. Validation perplexity decreased from `9.3839` to `5.2692` over 8 epochs. E5a and E5b were resumed after Kaggle working-disk exhaustion and then completed successfully. No test paragraph was accessed.
+
+E4 was attempted in the matrix and again as a single-GPU run. Both attempts stopped at epoch 1 with `RuntimeError: Non-finite classifier loss`. The model-loading `UNEXPECTED`/`MISSING` head report was expected and was not the failure cause. No E4 benchmark result is claimed.
+
+### What remains before Phase 10
+
+Phase 9 is not closed yet. Required remaining work:
+
+1. Make the local Kaggle notebook sequential and restartable for the remaining experiments; do not silently change repository training code inside the notebook.
+2. Run a reproducible validation learning-rate sweep for `1e-5`, `2e-5`, and `3e-5` on E5b and, if useful, E5a.
+3. Run the selected top model(s) with seeds `42`, `123`, and `2025`; report mean ± standard deviation.
+4. Keep only metrics/logs in Git; keep `artifacts/**/best_model` and epoch checkpoints out of Git. Remove old checkpoints before additional Kaggle runs to avoid the observed 20-GB working-disk failure.
+5. Update `PROJECT_GOALS.md` and `reports/benchmark_results.csv` only from executed outputs. Do not evaluate the sacred test split during Phase 9.
+
+The Kaggle metrics export has been unpacked under `reports/runs/` and the Phase 9 rows are present in `reports/benchmark_results.csv`. The temporary metrics zip must not be committed. The user-added local Kaggle notebook transcript is retained for the next notebook-sequencing pass; this documentation-only update does not modify its code.
+
+## 5. Suggested Prompt to Start Session 3
 
 ```text
 Bu repo ClimateScope projesi. Önce HANDOFF.md, AGENTS.md ve PROJECT_GOALS.md dosyalarını oku.

@@ -1,0 +1,184 @@
+{
+  "experiment_id": "E5b_distilroberta_own_dapt",
+  "experiment_key": "E5b",
+  "seed": 42,
+  "base_model_name": "distilroberta-base",
+  "initialization_checkpoint": "artifacts/E5_dapt_mlm/seed_42/best_model",
+  "split": "val",
+  "threshold": 0.5,
+  "best_epoch": 5,
+  "best_macro_f1": 0.8969,
+  "training_config": {
+    "max_length": 512,
+    "dynamic_padding": true,
+    "per_device_train_batch_size": 8,
+    "per_device_eval_batch_size": 16,
+    "gradient_accumulation_steps": 4,
+    "num_train_epochs": 5,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.06,
+    "lr_scheduler_type": "linear",
+    "early_stopping_patience": 2,
+    "fp16": false,
+    "bf16": false
+  },
+  "val_metrics": {
+    "n_samples": 118,
+    "n_positives": 49,
+    "n_pred_positives": 55,
+    "accuracy": 0.8983,
+    "precision": 0.8364,
+    "recall": 0.9388,
+    "f1_pos": 0.8846,
+    "macro_f1": 0.8969,
+    "pr_auc": 0.9482,
+    "roc_auc": 0.9645,
+    "confusion_matrix": {
+      "tn": 60,
+      "fp": 9,
+      "fn": 3,
+      "tp": 46
+    },
+    "loss": 0.244378
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.609591,
+      "val_metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 0,
+        "accuracy": 0.5847,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_pos": 0.0,
+        "macro_f1": 0.369,
+        "pr_auc": 0.7902,
+        "roc_auc": 0.8317,
+        "confusion_matrix": {
+          "tn": 69,
+          "fp": 0,
+          "fn": 49,
+          "tp": 0
+        },
+        "loss": 0.685335
+      }
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.506264,
+      "val_metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 41,
+        "accuracy": 0.7966,
+        "precision": 0.8049,
+        "recall": 0.6735,
+        "f1_pos": 0.7333,
+        "macro_f1": 0.7845,
+        "pr_auc": 0.8857,
+        "roc_auc": 0.9193,
+        "confusion_matrix": {
+          "tn": 61,
+          "fp": 8,
+          "fn": 16,
+          "tp": 33
+        },
+        "loss": 0.453542
+      }
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.309232,
+      "val_metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 47,
+        "accuracy": 0.8305,
+        "precision": 0.8085,
+        "recall": 0.7755,
+        "f1_pos": 0.7917,
+        "macro_f1": 0.8244,
+        "pr_auc": 0.919,
+        "roc_auc": 0.9435,
+        "confusion_matrix": {
+          "tn": 60,
+          "fp": 9,
+          "fn": 11,
+          "tp": 38
+        },
+        "loss": 0.309728
+      }
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.203694,
+      "val_metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 60,
+        "accuracy": 0.8729,
+        "precision": 0.7833,
+        "recall": 0.9592,
+        "f1_pos": 0.8624,
+        "macro_f1": 0.8721,
+        "pr_auc": 0.9444,
+        "roc_auc": 0.9615,
+        "confusion_matrix": {
+          "tn": 56,
+          "fp": 13,
+          "fn": 2,
+          "tp": 47
+        },
+        "loss": 0.27751
+      }
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.144503,
+      "val_metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 55,
+        "accuracy": 0.8983,
+        "precision": 0.8364,
+        "recall": 0.9388,
+        "f1_pos": 0.8846,
+        "macro_f1": 0.8969,
+        "pr_auc": 0.9482,
+        "roc_auc": 0.9645,
+        "confusion_matrix": {
+          "tn": 60,
+          "fp": 9,
+          "fn": 3,
+          "tp": 46
+        },
+        "loss": 0.244378
+      }
+    }
+  ],
+  "n_train": 452,
+  "n_val": 118,
+  "train_companies": [
+    "Bayer AG",
+    "Danone",
+    "Google (Alphabet)",
+    "Lanthanein Resources",
+    "Northern Oil and Gas",
+    "RWE AG",
+    "Whitehaven Coal",
+    "Woodside Energy"
+  ],
+  "val_companies": [
+    "Phillips 66",
+    "Triple Flag Precious Metals"
+  ],
+  "test_split_accessed": false,
+  "device": "cuda",
+  "training_seconds": 16.565,
+  "git_commit": "unknown",
+  "best_model_dir": "/kaggle/working/environment-lm/artifacts/E5b_distilroberta_own_dapt/seed_42/best_model",
+  "external_metrics": null
+}
