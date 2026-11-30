@@ -1,0 +1,269 @@
+{
+  "experiment_id": "E1_tfidf_logreg",
+  "model_name": "tfidf_logreg",
+  "seed": 42,
+  "git_commit": "666efb1",
+  "created_at_utc": "2026-11-30T12:50:50Z",
+  "n_grid_candidates": 60,
+  "tune_elapsed_seconds": 3.729,
+  "val_throughput_para_per_sec": 20784.5,
+  "best_params": {
+    "ngram_range": [
+      1,
+      1
+    ],
+    "min_df": 3,
+    "C": 5.0,
+    "class_weight": "balanced"
+  },
+  "val_metrics_threshold_0.50": {
+    "n_samples": 118,
+    "n_positives": 49,
+    "n_pred_positives": 40,
+    "accuracy": 0.822,
+    "precision": 0.85,
+    "recall": 0.6939,
+    "f1_pos": 0.764,
+    "macro_f1": 0.8106,
+    "pr_auc": 0.8958,
+    "roc_auc": 0.9278,
+    "confusion_matrix": {
+      "tn": 63,
+      "fp": 6,
+      "fn": 15,
+      "tp": 34
+    }
+  },
+  "val_bootstrap_ci95_threshold_0.50": {
+    "macro_f1": {
+      "point": 0.8106,
+      "ci_low": 0.7352,
+      "ci_high": 0.8792
+    },
+    "recall": {
+      "point": 0.6939,
+      "ci_low": 0.5555,
+      "ci_high": 0.8163
+    },
+    "precision": {
+      "point": 0.85,
+      "ci_low": 0.7272,
+      "ci_high": 0.9487
+    },
+    "f1_pos": {
+      "point": 0.764,
+      "ci_low": 0.6565,
+      "ci_high": 0.8539
+    },
+    "accuracy": {
+      "point": 0.822,
+      "ci_low": 0.7458,
+      "ci_high": 0.8898
+    },
+    "pr_auc": {
+      "point": 0.8958,
+      "ci_low": 0.8149,
+      "ci_high": 0.9544
+    }
+  },
+  "val_tuned_threshold": {
+    "threshold": 0.26,
+    "selection_metric": "macro_f1",
+    "min_recall_constraint": null,
+    "metrics": {
+      "n_samples": 118,
+      "n_positives": 49,
+      "n_pred_positives": 67,
+      "accuracy": 0.8475,
+      "precision": 0.7313,
+      "recall": 1.0,
+      "f1_pos": 0.8448,
+      "macro_f1": 0.8474,
+      "pr_auc": 0.8958,
+      "roc_auc": 0.9278,
+      "confusion_matrix": {
+        "tn": 51,
+        "fp": 18,
+        "fn": 0,
+        "tp": 49
+      }
+    }
+  },
+  "top_features": {
+    "positive": [
+      {
+        "feature": "emissions",
+        "weight": 7.1384
+      },
+      {
+        "feature": "climate",
+        "weight": 5.3533
+      },
+      {
+        "feature": "carbon",
+        "weight": 4.73
+      },
+      {
+        "feature": "energy",
+        "weight": 3.8615
+      },
+      {
+        "feature": "scope",
+        "weight": 3.4368
+      },
+      {
+        "feature": "decarbonisation",
+        "weight": 2.6502
+      },
+      {
+        "feature": "woodside",
+        "weight": 2.2498
+      },
+      {
+        "feature": "gas",
+        "weight": 2.1253
+      },
+      {
+        "feature": "co2",
+        "weight": 2.0886
+      },
+      {
+        "feature": "ghg",
+        "weight": 2.0647
+      },
+      {
+        "feature": "greenhouse",
+        "weight": 2.0384
+      },
+      {
+        "feature": "methane",
+        "weight": 1.7716
+      },
+      {
+        "feature": "narrabri",
+        "weight": 1.7316
+      },
+      {
+        "feature": "solutions",
+        "weight": 1.6511
+      },
+      {
+        "feature": "chain",
+        "weight": 1.6317
+      }
+    ],
+    "negative": [
+      {
+        "feature": "water",
+        "weight": -2.1024
+      },
+      {
+        "feature": "local",
+        "weight": -1.6837
+      },
+      {
+        "feature": "employees",
+        "weight": -1.6674
+      },
+      {
+        "feature": "as",
+        "weight": -1.5988
+      },
+      {
+        "feature": "management",
+        "weight": -1.5399
+      },
+      {
+        "feature": "development",
+        "weight": -1.4686
+      },
+      {
+        "feature": "is",
+        "weight": -1.4072
+      },
+      {
+        "feature": "be",
+        "weight": -1.3296
+      },
+      {
+        "feature": "health",
+        "weight": -1.2727
+      },
+      {
+        "feature": "rwe",
+        "weight": -1.2634
+      },
+      {
+        "feature": "well",
+        "weight": -1.1864
+      },
+      {
+        "feature": "air",
+        "weight": -1.1844
+      },
+      {
+        "feature": "plants",
+        "weight": -1.1557
+      },
+      {
+        "feature": "no",
+        "weight": -1.1182
+      },
+      {
+        "feature": "product",
+        "weight": -1.1059
+      }
+    ]
+  },
+  "artifact_path": "artifacts\\E1_tfidf_logreg\\seed_42\\model.joblib",
+  "external_climatebert_test_metrics": {
+    "n_samples": 400,
+    "n_positives": 320,
+    "n_pred_positives": 127,
+    "accuracy": 0.5125,
+    "precision": 0.9921,
+    "recall": 0.3937,
+    "f1_pos": 0.5638,
+    "macro_f1": 0.5057,
+    "pr_auc": 0.9482,
+    "roc_auc": 0.7971,
+    "confusion_matrix": {
+      "tn": 79,
+      "fp": 1,
+      "fn": 194,
+      "tp": 126
+    }
+  },
+  "external_climatebert_test_ci95": {
+    "macro_f1": {
+      "point": 0.5057,
+      "ci_low": 0.4551,
+      "ci_high": 0.5533
+    },
+    "recall": {
+      "point": 0.3937,
+      "ci_low": 0.3396,
+      "ci_high": 0.4458
+    },
+    "precision": {
+      "point": 0.9921,
+      "ci_low": 0.9741,
+      "ci_high": 1.0
+    },
+    "f1_pos": {
+      "point": 0.5638,
+      "ci_low": 0.507,
+      "ci_high": 0.6151
+    },
+    "accuracy": {
+      "point": 0.5125,
+      "ci_low": 0.4625,
+      "ci_high": 0.56
+    },
+    "pr_auc": {
+      "point": 0.9482,
+      "ci_low": 0.9299,
+      "ci_high": 0.9634
+    }
+  }
+}
