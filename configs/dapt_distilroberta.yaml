@@ -1,0 +1,58 @@
+seed: 42
+
+paths:
+  labels_csv: data/annotations/labels.csv
+  splits_json: data/splits/splits.json
+  dapt_corpus: data/processed/train_unlabeled_dapt.parquet
+  benchmark_csv: reports/benchmark_results.csv
+  artifacts_dir: artifacts
+  runs_dir: reports/runs
+
+dapt:
+  experiment_id: E5_dapt_mlm
+  base_model_name: distilroberta-base
+  mlm_probability: 0.15
+  max_length: 512
+  expected_paragraphs: 3292
+  expected_words: 195648
+  num_train_epochs: 8
+  learning_rate: 5.0e-5
+  per_device_train_batch_size: 8
+  per_device_eval_batch_size: 8
+  gradient_accumulation_steps: 4
+  warmup_ratio: 0.06
+  weight_decay: 0.01
+  lr_scheduler_type: linear
+  validation_fraction: 0.10
+  fp16: false
+  bf16: false
+
+training:
+  max_length: 512
+  dynamic_padding: true
+  per_device_train_batch_size: 8
+  per_device_eval_batch_size: 16
+  gradient_accumulation_steps: 4
+  num_train_epochs: 5
+  learning_rate: 2.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.06
+  lr_scheduler_type: linear
+  early_stopping_patience: 2
+  fp16: false
+  bf16: false
+
+experiments:
+  E3:
+    experiment_id: E3_climatebert_f
+    base_model_name: climatebert/distilroberta-base-climate-f
+  E4:
+    experiment_id: E4_deberta_v3_base
+    base_model_name: microsoft/deberta-v3-base
+  E5a:
+    experiment_id: E5a_distilroberta_no_dapt
+    base_model_name: distilroberta-base
+  E5b:
+    experiment_id: E5b_distilroberta_own_dapt
+    base_model_name: distilroberta-base
+    init_model_path: artifacts/E5_dapt_mlm/seed_42/best_model

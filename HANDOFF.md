@@ -82,7 +82,11 @@
 
 ## 3. Exact Next Steps (Session 3: Phase 8 -> Phase 13)
 
-### Phase 8 — Kaggle GPU T4 x2 Training & Mini-DAPT Setup (IMMEDIATE NEXT PHASE)
+### Phase 8 — Kaggle GPU T4 x2 Training & Mini-DAPT Setup (CODE READY; HUMAN GATE PENDING)
+
+The Phase 8 repository deliverables are implemented: `export_dapt_corpus.py` exports only train-company `body` paragraphs and enforces the expected `3,292` paragraph / `195,648` word counts; both trainers are FP32, dynamically padded, device-agnostic, checkpointed each epoch, and resumable. `train_transformer.py` loads only the train/validation IDs, selects checkpoints by validation Macro F1, and never evaluates the sacred test split. The Kaggle notebook is a thin runner pinned to an explicit commit SHA. Unit tests cover leakage guards, dynamic padding/CPU training, and checkpoint-state restoration.
+
+**Remaining human setup before Phase 9:** run the corpus exporter after making the private local Phase 3/5 files available; upload the resulting parquet plus `labels.csv` and `splits.json` as a private Kaggle Dataset; configure GPU T4 x2, Internet, and the `HF_TOKEN` secret; set the verified commit SHA in the notebook; then run the notebook smoke test and inspect its output. No GPU training results exist yet.
 1. **Export Train-Only Unlabeled DAPT Corpus (Leakage-Free!):**
    - Helper script or step exporting strictly the **`3,292` `body` paragraphs (`195,648` words)** from the **8 Train companies** (`data/processed/train_unlabeled_dapt.parquet`, gitignored) — physically excluding Val & Test companies so unsupervised MLM has zero data leakage.
 2. **Configs:**
