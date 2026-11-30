@@ -33,26 +33,28 @@
     "lr_scheduler_type": "linear",
     "validation_fraction": 0.1,
     "fp16": false,
-    "bf16": false
+    "bf16": false,
+    "keep_last_checkpoint": true,
+    "cleanup_checkpoints_on_finish": true
   },
   "initial_eval_loss": 2.238993,
   "initial_eval_perplexity": 9.383873,
-  "final_eval_loss": 1.661871,
-  "final_eval_perplexity": 5.269159,
-  "best_eval_loss": 1.661871,
-  "best_eval_perplexity": 5.269159,
+  "final_eval_loss": 1.66187,
+  "final_eval_perplexity": 5.269153,
+  "best_eval_loss": 1.66187,
+  "best_eval_perplexity": 5.269153,
   "train_loss_by_epoch": [
     2.14929,
     1.977454,
     1.897698,
     1.825872,
-    1.769975,
-    1.740604,
-    1.708675,
-    1.704512
+    1.769976,
+    1.740605,
+    1.708676,
+    1.704511
   ],
   "global_step": 744,
   "device": "cuda",
-  "git_commit": "unknown",
+  "git_commit": "365d610",
   "checkpoint_dir": "/kaggle/working/environment-lm/artifacts/E5_dapt_mlm/seed_42/best_model"
 }

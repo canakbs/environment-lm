@@ -1,0 +1,353 @@
+{
+  "experiment_id": "E5a_distilroberta_no_dapt",
+  "benchmark_experiment_id": "E5a_distilroberta_no_dapt__lr_1e-5",
+  "experiment_key": "E5a",
+  "run_tag": "lr_1e-5",
+  "seed": 42,
+  "base_model_name": "distilroberta-base",
+  "initialization_checkpoint": "",
+  "split": "val",
+  "threshold": 0.5,
+  "best_epoch": 6,
+  "best_macro_f1": 0.8713,
+  "training_config": {
+    "max_length": 512,
+    "ablation_max_lengths": [
+      256,
+      512
+    ],
+    "dynamic_padding": true,
+    "per_device_train_batch_size": 8,
+    "per_device_eval_batch_size": 16,
+    "gradient_accumulation_steps": 4,
+    "num_train_epochs": 8,
+    "min_epochs": 5,
+    "learning_rate": 1e-05,
+    "lr_grid": [
+      1e-05,
+      2e-05,
+      3e-05
+    ],
+    "seeds_for_final": [
+      42,
+      123,
+      2025
+    ],
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.06,
+    "lr_scheduler_type": "linear",
+    "early_stopping_patience": 3,
+    "fp16": false,
+    "bf16": false,
+    "keep_last_checkpoint": true,
+    "cleanup_checkpoints_on_finish": true
+  },
+  "val_metrics": {
+    "n_samples": 118,
+    "n_positives": 49,
+    "n_pred_positives": 56,
+    "accuracy": 0.8729,
+    "precision": 0.8036,
+    "recall": 0.9184,
+    "f1_pos": 0.8571,
+    "macro_f1": 0.8713,
+    "pr_auc": 0.9221,
+    "roc_auc": 0.9482,
+    "confusion_matrix": {
+      "tn": 58,
+      "fp": 11,
+      "fn": 4,
+      "tp": 45
+    },
+    "loss": 0.303814
+  },
+  "val_ci95": {
+    "macro_f1": {
+      "point": 0.8713,
+      "ci_low": 0.8044,
+      "ci_high": 0.9236
+    },
+    "recall": {
+      "point": 0.9184,
+      "ci_low": 0.8261,
+      "ci_high": 0.9808
+    },
+    "precision": {
+      "point": 0.8036,
+      "ci_low": 0.6935,
+      "ci_high": 0.8948
+    },
+    "f1_pos": {
+      "point": 0.8571,
+      "ci_low": 0.7799,
+      "ci_high": 0.9217
+    },
+    "accuracy": {
+      "point": 0.8729,
+      "ci_low": 0.8136,
+      "ci_high": 0.9237
+    },
+    "pr_auc": {
+      "point": 0.9221,
+      "ci_low": 0.8495,
+      "ci_high": 0.972
+    }
+  },
+  "val_threshold_analysis": {
+    "best_macro_f1": {
+      "threshold": 0.6,
+      "selection_metric": "macro_f1",
+      "min_recall_constraint": null,
+      "metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 50,
+        "accuracy": 0.8898,
+        "precision": 0.86,
+        "recall": 0.8776,
+        "f1_pos": 0.8687,
+        "macro_f1": 0.8869,
+        "pr_auc": 0.9221,
+        "roc_auc": 0.9482,
+        "confusion_matrix": {
+          "tn": 62,
+          "fp": 7,
+          "fn": 6,
+          "tp": 43
+        }
+      }
+    },
+    "recall_ge_90": {
+      "threshold": 0.46,
+      "selection_metric": "macro_f1",
+      "min_recall_constraint": 0.9,
+      "metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 56,
+        "accuracy": 0.8729,
+        "precision": 0.8036,
+        "recall": 0.9184,
+        "f1_pos": 0.8571,
+        "macro_f1": 0.8713,
+        "pr_auc": 0.9221,
+        "roc_auc": 0.9482,
+        "confusion_matrix": {
+          "tn": 58,
+          "fp": 11,
+          "fn": 4,
+          "tp": 45
+        }
+      }
+    }
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.625934,
+      "val_metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 0,
+        "accuracy": 0.5847,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_pos": 0.0,
+        "macro_f1": 0.369,
+        "pr_auc": 0.7038,
+        "roc_auc": 0.7353,
+        "confusion_matrix": {
+          "tn": 69,
+          "fp": 0,
+          "fn": 49,
+          "tp": 0
+        },
+        "loss": 0.671817
+      }
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.590491,
+      "val_metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 0,
+        "accuracy": 0.5847,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_pos": 0.0,
+        "macro_f1": 0.369,
+        "pr_auc": 0.7929,
+        "roc_auc": 0.8418,
+        "confusion_matrix": {
+          "tn": 69,
+          "fp": 0,
+          "fn": 49,
+          "tp": 0
+        },
+        "loss": 0.66616
+      }
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.513388,
+      "val_metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 12,
+        "accuracy": 0.6695,
+        "precision": 0.9167,
+        "recall": 0.2245,
+        "f1_pos": 0.3607,
+        "macro_f1": 0.5689,
+        "pr_auc": 0.8573,
+        "roc_auc": 0.8977,
+        "confusion_matrix": {
+          "tn": 68,
+          "fp": 1,
+          "fn": 38,
+          "tp": 11
+        },
+        "loss": 0.528608
+      }
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.371678,
+      "val_metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 41,
+        "accuracy": 0.8305,
+        "precision": 0.8537,
+        "recall": 0.7143,
+        "f1_pos": 0.7778,
+        "macro_f1": 0.8204,
+        "pr_auc": 0.8834,
+        "roc_auc": 0.9255,
+        "confusion_matrix": {
+          "tn": 63,
+          "fp": 6,
+          "fn": 14,
+          "tp": 35
+        },
+        "loss": 0.391081
+      }
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.25287,
+      "val_metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 50,
+        "accuracy": 0.8559,
+        "precision": 0.82,
+        "recall": 0.8367,
+        "f1_pos": 0.8283,
+        "macro_f1": 0.8521,
+        "pr_auc": 0.9056,
+        "roc_auc": 0.9403,
+        "confusion_matrix": {
+          "tn": 60,
+          "fp": 9,
+          "fn": 8,
+          "tp": 41
+        },
+        "loss": 0.319389
+      }
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.205144,
+      "val_metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 56,
+        "accuracy": 0.8729,
+        "precision": 0.8036,
+        "recall": 0.9184,
+        "f1_pos": 0.8571,
+        "macro_f1": 0.8713,
+        "pr_auc": 0.9221,
+        "roc_auc": 0.9482,
+        "confusion_matrix": {
+          "tn": 58,
+          "fp": 11,
+          "fn": 4,
+          "tp": 45
+        },
+        "loss": 0.303814
+      }
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.158127,
+      "val_metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 56,
+        "accuracy": 0.8729,
+        "precision": 0.8036,
+        "recall": 0.9184,
+        "f1_pos": 0.8571,
+        "macro_f1": 0.8713,
+        "pr_auc": 0.927,
+        "roc_auc": 0.9509,
+        "confusion_matrix": {
+          "tn": 58,
+          "fp": 11,
+          "fn": 4,
+          "tp": 45
+        },
+        "loss": 0.302755
+      }
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.151474,
+      "val_metrics": {
+        "n_samples": 118,
+        "n_positives": 49,
+        "n_pred_positives": 56,
+        "accuracy": 0.8729,
+        "precision": 0.8036,
+        "recall": 0.9184,
+        "f1_pos": 0.8571,
+        "macro_f1": 0.8713,
+        "pr_auc": 0.9287,
+        "roc_auc": 0.9521,
+        "confusion_matrix": {
+          "tn": 58,
+          "fp": 11,
+          "fn": 4,
+          "tp": 45
+        },
+        "loss": 0.300168
+      }
+    }
+  ],
+  "n_train": 452,
+  "n_val": 118,
+  "train_companies": [
+    "Bayer AG",
+    "Danone",
+    "Google (Alphabet)",
+    "Lanthanein Resources",
+    "Northern Oil and Gas",
+    "RWE AG",
+    "Whitehaven Coal",
+    "Woodside Energy"
+  ],
+  "val_companies": [
+    "Phillips 66",
+    "Triple Flag Precious Metals"
+  ],
+  "test_split_accessed": false,
+  "device": "cuda",
+  "model_dtype": "torch.float32",
+  "training_seconds": 76.78,
+  "git_commit": "365d610",
+  "best_model_dir": "/kaggle/working/environment-lm/artifacts/E5a_distilroberta_no_dapt/lr_1e-5/seed_42/best_model",
+  "external_metrics": null
+}

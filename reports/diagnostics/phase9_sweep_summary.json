@@ -1,56 +1,138 @@
 {
   "split": "val",
   "test_split_accessed": false,
-  "n_val_runs_loaded": 3,
+  "n_val_runs_loaded": 26,
   "dapt_mlm": {
     "experiment_id": "E5_dapt_mlm",
     "n_paragraphs": 3292,
     "n_words": 195648,
     "initial_eval_perplexity": 9.383873,
-    "best_eval_perplexity": 5.269159,
-    "final_eval_perplexity": 5.269159,
+    "best_eval_perplexity": 5.269153,
+    "final_eval_perplexity": 5.269153,
     "global_step": 744
   },
   "best_lr_per_experiment": {
     "E3": {
       "experiment_id": "E3_climatebert_f",
+      "best_learning_rate": 3e-05,
+      "best_learning_rate_label": "3e-5",
+      "num_train_epochs": 8,
+      "best_epoch": 6,
+      "macro_f1": 0.9228,
+      "recall": 0.9796,
+      "precision": 0.8571,
+      "pr_auc": 0.9501,
+      "n_lrs_tested": 3
+    },
+    "E4": {
+      "experiment_id": "E4_deberta_v3_base",
       "best_learning_rate": 2e-05,
       "best_learning_rate_label": "2e-5",
-      "num_train_epochs": 5,
-      "best_epoch": 5,
-      "macro_f1": 0.8137,
-      "recall": 0.7347,
-      "precision": 0.8182,
-      "pr_auc": 0.9091,
-      "n_lrs_tested": 1
+      "num_train_epochs": 8,
+      "best_epoch": 6,
+      "macro_f1": 0.8785,
+      "recall": 0.8776,
+      "precision": 0.8431,
+      "pr_auc": 0.7975,
+      "n_lrs_tested": 3
     },
     "E5a": {
       "experiment_id": "E5a_distilroberta_no_dapt",
-      "best_learning_rate": 2e-05,
-      "best_learning_rate_label": "2e-5",
-      "num_train_epochs": 5,
+      "best_learning_rate": 3e-05,
+      "best_learning_rate_label": "3e-5",
+      "num_train_epochs": 8,
       "best_epoch": 5,
-      "macro_f1": 0.8708,
+      "macro_f1": 0.9043,
       "recall": 0.898,
-      "precision": 0.8148,
-      "pr_auc": 0.9369,
-      "n_lrs_tested": 1
+      "precision": 0.88,
+      "pr_auc": 0.9529,
+      "n_lrs_tested": 3
     },
     "E5b": {
       "experiment_id": "E5b_distilroberta_own_dapt",
-      "best_learning_rate": 2e-05,
-      "best_learning_rate_label": "2e-5",
-      "num_train_epochs": 5,
+      "best_learning_rate": 3e-05,
+      "best_learning_rate_label": "3e-5",
+      "num_train_epochs": 8,
       "best_epoch": 5,
-      "macro_f1": 0.8969,
+      "macro_f1": 0.9137,
       "recall": 0.9388,
-      "precision": 0.8364,
-      "pr_auc": 0.9482,
-      "n_lrs_tested": 1
+      "precision": 0.8679,
+      "pr_auc": 0.9645,
+      "n_lrs_tested": 3
     }
   },
   "lr_sweep_runs": {
     "E3": [
+      {
+        "path": "E3_climatebert_f\\lr_1e-5\\seed_42\\val_metrics.json",
+        "experiment_key": "E3",
+        "experiment_id": "E3_climatebert_f",
+        "benchmark_experiment_id": "E3_climatebert_f__lr_1e-5",
+        "base_model_name": "climatebert/distilroberta-base-climate-f",
+        "run_tag": "lr_1e-5",
+        "seed": 42,
+        "learning_rate": 1e-05,
+        "learning_rate_label": "1e-5",
+        "max_length": 512,
+        "num_train_epochs": 8,
+        "best_epoch": 7,
+        "macro_f1": 0.7988,
+        "recall": 0.6531,
+        "precision": 0.8649,
+        "f1_pos": 0.7442,
+        "accuracy": 0.8136,
+        "pr_auc": 0.8928,
+        "val_loss": 0.411754,
+        "val_threshold_analysis": {
+          "best_macro_f1": {
+            "threshold": 0.32,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": null,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 53,
+              "accuracy": 0.8305,
+              "precision": 0.7736,
+              "recall": 0.8367,
+              "f1_pos": 0.8039,
+              "macro_f1": 0.8273,
+              "pr_auc": 0.8928,
+              "roc_auc": 0.9154,
+              "confusion_matrix": {
+                "tn": 57,
+                "fp": 12,
+                "fn": 8,
+                "tp": 41
+              }
+            }
+          },
+          "recall_ge_90": {
+            "threshold": 0.18,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": 0.9,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 67,
+              "accuracy": 0.7966,
+              "precision": 0.6866,
+              "recall": 0.9388,
+              "f1_pos": 0.7931,
+              "macro_f1": 0.7966,
+              "pr_auc": 0.8928,
+              "roc_auc": 0.9154,
+              "confusion_matrix": {
+                "tn": 48,
+                "fp": 21,
+                "fn": 3,
+                "tp": 46
+              }
+            }
+          }
+        },
+        "git_commit": "365d610"
+      },
       {
         "path": "E3_climatebert_f\\seed_42\\val_metrics.json",
         "experiment_key": "E3",
@@ -73,9 +155,431 @@
         "val_loss": 0.370675,
         "val_threshold_analysis": {},
         "git_commit": "unknown"
+      },
+      {
+        "path": "E3_climatebert_f\\lr_2e-5\\seed_42\\val_metrics.json",
+        "experiment_key": "E3",
+        "experiment_id": "E3_climatebert_f",
+        "benchmark_experiment_id": "E3_climatebert_f__lr_2e-5",
+        "base_model_name": "climatebert/distilroberta-base-climate-f",
+        "run_tag": "lr_2e-5",
+        "seed": 42,
+        "learning_rate": 2e-05,
+        "learning_rate_label": "2e-5",
+        "max_length": 512,
+        "num_train_epochs": 8,
+        "best_epoch": 6,
+        "macro_f1": 0.9132,
+        "recall": 0.9184,
+        "precision": 0.8824,
+        "f1_pos": 0.9,
+        "accuracy": 0.9153,
+        "pr_auc": 0.9646,
+        "val_loss": 0.229104,
+        "val_threshold_analysis": {
+          "best_macro_f1": {
+            "threshold": 0.34,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": null,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 55,
+              "accuracy": 0.9153,
+              "precision": 0.8545,
+              "recall": 0.9592,
+              "f1_pos": 0.9038,
+              "macro_f1": 0.914,
+              "pr_auc": 0.9646,
+              "roc_auc": 0.9749,
+              "confusion_matrix": {
+                "tn": 61,
+                "fp": 8,
+                "fn": 2,
+                "tp": 47
+              }
+            }
+          },
+          "recall_ge_90": {
+            "threshold": 0.34,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": 0.9,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 55,
+              "accuracy": 0.9153,
+              "precision": 0.8545,
+              "recall": 0.9592,
+              "f1_pos": 0.9038,
+              "macro_f1": 0.914,
+              "pr_auc": 0.9646,
+              "roc_auc": 0.9749,
+              "confusion_matrix": {
+                "tn": 61,
+                "fp": 8,
+                "fn": 2,
+                "tp": 47
+              }
+            }
+          }
+        },
+        "git_commit": "365d610"
+      },
+      {
+        "path": "E3_climatebert_f\\lr_3e-5\\seed_42\\val_metrics.json",
+        "experiment_key": "E3",
+        "experiment_id": "E3_climatebert_f",
+        "benchmark_experiment_id": "E3_climatebert_f__lr_3e-5",
+        "base_model_name": "climatebert/distilroberta-base-climate-f",
+        "run_tag": "lr_3e-5",
+        "seed": 42,
+        "learning_rate": 3e-05,
+        "learning_rate_label": "3e-5",
+        "max_length": 512,
+        "num_train_epochs": 8,
+        "best_epoch": 6,
+        "macro_f1": 0.9228,
+        "recall": 0.9796,
+        "precision": 0.8571,
+        "f1_pos": 0.9143,
+        "accuracy": 0.9237,
+        "pr_auc": 0.9501,
+        "val_loss": 0.324915,
+        "val_threshold_analysis": {
+          "best_macro_f1": {
+            "threshold": 0.4,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": null,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 57,
+              "accuracy": 0.9322,
+              "precision": 0.8596,
+              "recall": 1.0,
+              "f1_pos": 0.9245,
+              "macro_f1": 0.9315,
+              "pr_auc": 0.9501,
+              "roc_auc": 0.9684,
+              "confusion_matrix": {
+                "tn": 61,
+                "fp": 8,
+                "fn": 0,
+                "tp": 49
+              }
+            }
+          },
+          "recall_ge_90": {
+            "threshold": 0.4,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": 0.9,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 57,
+              "accuracy": 0.9322,
+              "precision": 0.8596,
+              "recall": 1.0,
+              "f1_pos": 0.9245,
+              "macro_f1": 0.9315,
+              "pr_auc": 0.9501,
+              "roc_auc": 0.9684,
+              "confusion_matrix": {
+                "tn": 61,
+                "fp": 8,
+                "fn": 0,
+                "tp": 49
+              }
+            }
+          }
+        },
+        "git_commit": "365d610"
+      }
+    ],
+    "E4": [
+      {
+        "path": "E4_deberta_v3_base\\lr_1e-5\\seed_42\\val_metrics.json",
+        "experiment_key": "E4",
+        "experiment_id": "E4_deberta_v3_base",
+        "benchmark_experiment_id": "E4_deberta_v3_base__lr_1e-5",
+        "base_model_name": "microsoft/deberta-v3-base",
+        "run_tag": "lr_1e-5",
+        "seed": 42,
+        "learning_rate": 1e-05,
+        "learning_rate_label": "1e-5",
+        "max_length": 512,
+        "num_train_epochs": 8,
+        "best_epoch": 1,
+        "macro_f1": 0.369,
+        "recall": 0.0,
+        "precision": 0.0,
+        "f1_pos": 0.0,
+        "accuracy": 0.5847,
+        "pr_auc": 0.5343,
+        "val_loss": 0.670801,
+        "val_threshold_analysis": {
+          "best_macro_f1": {
+            "threshold": 0.38,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": null,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 8,
+              "accuracy": 0.5847,
+              "precision": 0.5,
+              "recall": 0.0816,
+              "f1_pos": 0.1404,
+              "macro_f1": 0.4333,
+              "pr_auc": 0.5343,
+              "roc_auc": 0.6534,
+              "confusion_matrix": {
+                "tn": 65,
+                "fp": 4,
+                "fn": 45,
+                "tp": 4
+              }
+            }
+          },
+          "recall_ge_90": {
+            "threshold": 0.1,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": 0.9,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 118,
+              "accuracy": 0.4153,
+              "precision": 0.4153,
+              "recall": 1.0,
+              "f1_pos": 0.5868,
+              "macro_f1": 0.2934,
+              "pr_auc": 0.5343,
+              "roc_auc": 0.6534,
+              "confusion_matrix": {
+                "tn": 0,
+                "fp": 69,
+                "fn": 0,
+                "tp": 49
+              }
+            }
+          }
+        },
+        "git_commit": "365d610"
+      },
+      {
+        "path": "E4_deberta_v3_base\\lr_2e-5\\seed_42\\val_metrics.json",
+        "experiment_key": "E4",
+        "experiment_id": "E4_deberta_v3_base",
+        "benchmark_experiment_id": "E4_deberta_v3_base__lr_2e-5",
+        "base_model_name": "microsoft/deberta-v3-base",
+        "run_tag": "lr_2e-5",
+        "seed": 42,
+        "learning_rate": 2e-05,
+        "learning_rate_label": "2e-5",
+        "max_length": 512,
+        "num_train_epochs": 8,
+        "best_epoch": 6,
+        "macro_f1": 0.8785,
+        "recall": 0.8776,
+        "precision": 0.8431,
+        "f1_pos": 0.86,
+        "accuracy": 0.8814,
+        "pr_auc": 0.7975,
+        "val_loss": 0.402774,
+        "val_threshold_analysis": {
+          "best_macro_f1": {
+            "threshold": 0.44,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": null,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 52,
+              "accuracy": 0.8898,
+              "precision": 0.8462,
+              "recall": 0.898,
+              "f1_pos": 0.8713,
+              "macro_f1": 0.8875,
+              "pr_auc": 0.7975,
+              "roc_auc": 0.9193,
+              "confusion_matrix": {
+                "tn": 61,
+                "fp": 8,
+                "fn": 5,
+                "tp": 44
+              }
+            }
+          },
+          "recall_ge_90": {
+            "threshold": 0.5,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": 0.9,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 51,
+              "accuracy": 0.8814,
+              "precision": 0.8431,
+              "recall": 0.8776,
+              "f1_pos": 0.86,
+              "macro_f1": 0.8785,
+              "pr_auc": 0.7975,
+              "roc_auc": 0.9193,
+              "confusion_matrix": {
+                "tn": 61,
+                "fp": 8,
+                "fn": 6,
+                "tp": 43
+              }
+            }
+          }
+        },
+        "git_commit": "365d610"
+      },
+      {
+        "path": "E4_deberta_v3_base\\lr_3e-5\\seed_42\\val_metrics.json",
+        "experiment_key": "E4",
+        "experiment_id": "E4_deberta_v3_base",
+        "benchmark_experiment_id": "E4_deberta_v3_base__lr_3e-5",
+        "base_model_name": "microsoft/deberta-v3-base",
+        "run_tag": "lr_3e-5",
+        "seed": 42,
+        "learning_rate": 3e-05,
+        "learning_rate_label": "3e-5",
+        "max_length": 512,
+        "num_train_epochs": 8,
+        "best_epoch": 7,
+        "macro_f1": 0.8687,
+        "recall": 0.8367,
+        "precision": 0.8542,
+        "f1_pos": 0.8454,
+        "accuracy": 0.8729,
+        "pr_auc": 0.9418,
+        "val_loss": 0.604903,
+        "val_threshold_analysis": {
+          "best_macro_f1": {
+            "threshold": 0.1,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": null,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 49,
+              "accuracy": 0.8814,
+              "precision": 0.8571,
+              "recall": 0.8571,
+              "f1_pos": 0.8571,
+              "macro_f1": 0.8778,
+              "pr_auc": 0.9418,
+              "roc_auc": 0.9589,
+              "confusion_matrix": {
+                "tn": 62,
+                "fp": 7,
+                "fn": 7,
+                "tp": 42
+              }
+            }
+          },
+          "recall_ge_90": {
+            "threshold": 0.5,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": 0.9,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 48,
+              "accuracy": 0.8729,
+              "precision": 0.8542,
+              "recall": 0.8367,
+              "f1_pos": 0.8454,
+              "macro_f1": 0.8687,
+              "pr_auc": 0.9418,
+              "roc_auc": 0.9589,
+              "confusion_matrix": {
+                "tn": 62,
+                "fp": 7,
+                "fn": 8,
+                "tp": 41
+              }
+            }
+          }
+        },
+        "git_commit": "365d610"
       }
     ],
     "E5a": [
+      {
+        "path": "E5a_distilroberta_no_dapt\\lr_1e-5\\seed_42\\val_metrics.json",
+        "experiment_key": "E5a",
+        "experiment_id": "E5a_distilroberta_no_dapt",
+        "benchmark_experiment_id": "E5a_distilroberta_no_dapt__lr_1e-5",
+        "base_model_name": "distilroberta-base",
+        "run_tag": "lr_1e-5",
+        "seed": 42,
+        "learning_rate": 1e-05,
+        "learning_rate_label": "1e-5",
+        "max_length": 512,
+        "num_train_epochs": 8,
+        "best_epoch": 6,
+        "macro_f1": 0.8713,
+        "recall": 0.9184,
+        "precision": 0.8036,
+        "f1_pos": 0.8571,
+        "accuracy": 0.8729,
+        "pr_auc": 0.9221,
+        "val_loss": 0.303814,
+        "val_threshold_analysis": {
+          "best_macro_f1": {
+            "threshold": 0.6,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": null,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 50,
+              "accuracy": 0.8898,
+              "precision": 0.86,
+              "recall": 0.8776,
+              "f1_pos": 0.8687,
+              "macro_f1": 0.8869,
+              "pr_auc": 0.9221,
+              "roc_auc": 0.9482,
+              "confusion_matrix": {
+                "tn": 62,
+                "fp": 7,
+                "fn": 6,
+                "tp": 43
+              }
+            }
+          },
+          "recall_ge_90": {
+            "threshold": 0.46,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": 0.9,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 56,
+              "accuracy": 0.8729,
+              "precision": 0.8036,
+              "recall": 0.9184,
+              "f1_pos": 0.8571,
+              "macro_f1": 0.8713,
+              "pr_auc": 0.9221,
+              "roc_auc": 0.9482,
+              "confusion_matrix": {
+                "tn": 58,
+                "fp": 11,
+                "fn": 4,
+                "tp": 45
+              }
+            }
+          }
+        },
+        "git_commit": "365d610"
+      },
       {
         "path": "E5a_distilroberta_no_dapt\\seed_42\\val_metrics.json",
         "experiment_key": "E5a",
@@ -98,9 +602,219 @@
         "val_loss": 0.287902,
         "val_threshold_analysis": {},
         "git_commit": "unknown"
+      },
+      {
+        "path": "E5a_distilroberta_no_dapt\\lr_2e-5\\seed_42\\val_metrics.json",
+        "experiment_key": "E5a",
+        "experiment_id": "E5a_distilroberta_no_dapt",
+        "benchmark_experiment_id": "E5a_distilroberta_no_dapt__lr_2e-5",
+        "base_model_name": "distilroberta-base",
+        "run_tag": "lr_2e-5",
+        "seed": 42,
+        "learning_rate": 2e-05,
+        "learning_rate_label": "2e-5",
+        "max_length": 512,
+        "num_train_epochs": 8,
+        "best_epoch": 4,
+        "macro_f1": 0.9037,
+        "recall": 0.8776,
+        "precision": 0.8958,
+        "f1_pos": 0.8866,
+        "accuracy": 0.9068,
+        "pr_auc": 0.9428,
+        "val_loss": 0.28994,
+        "val_threshold_analysis": {
+          "best_macro_f1": {
+            "threshold": 0.46,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": null,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 48,
+              "accuracy": 0.9068,
+              "precision": 0.8958,
+              "recall": 0.8776,
+              "f1_pos": 0.8866,
+              "macro_f1": 0.9037,
+              "pr_auc": 0.9428,
+              "roc_auc": 0.961,
+              "confusion_matrix": {
+                "tn": 64,
+                "fp": 5,
+                "fn": 6,
+                "tp": 43
+              }
+            }
+          },
+          "recall_ge_90": {
+            "threshold": 0.12,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": 0.9,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 58,
+              "accuracy": 0.8898,
+              "precision": 0.8103,
+              "recall": 0.9592,
+              "f1_pos": 0.8785,
+              "macro_f1": 0.8889,
+              "pr_auc": 0.9428,
+              "roc_auc": 0.961,
+              "confusion_matrix": {
+                "tn": 58,
+                "fp": 11,
+                "fn": 2,
+                "tp": 47
+              }
+            }
+          }
+        },
+        "git_commit": "365d610"
+      },
+      {
+        "path": "E5a_distilroberta_no_dapt\\lr_3e-5\\seed_42\\val_metrics.json",
+        "experiment_key": "E5a",
+        "experiment_id": "E5a_distilroberta_no_dapt",
+        "benchmark_experiment_id": "E5a_distilroberta_no_dapt__lr_3e-5",
+        "base_model_name": "distilroberta-base",
+        "run_tag": "lr_3e-5",
+        "seed": 42,
+        "learning_rate": 3e-05,
+        "learning_rate_label": "3e-5",
+        "max_length": 512,
+        "num_train_epochs": 8,
+        "best_epoch": 5,
+        "macro_f1": 0.9043,
+        "recall": 0.898,
+        "precision": 0.88,
+        "f1_pos": 0.8889,
+        "accuracy": 0.9068,
+        "pr_auc": 0.9529,
+        "val_loss": 0.320308,
+        "val_threshold_analysis": {
+          "best_macro_f1": {
+            "threshold": 0.58,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": null,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 49,
+              "accuracy": 0.9153,
+              "precision": 0.898,
+              "recall": 0.898,
+              "f1_pos": 0.898,
+              "macro_f1": 0.9127,
+              "pr_auc": 0.9529,
+              "roc_auc": 0.966,
+              "confusion_matrix": {
+                "tn": 64,
+                "fp": 5,
+                "fn": 5,
+                "tp": 44
+              }
+            }
+          },
+          "recall_ge_90": {
+            "threshold": 0.1,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": 0.9,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 56,
+              "accuracy": 0.8729,
+              "precision": 0.8036,
+              "recall": 0.9184,
+              "f1_pos": 0.8571,
+              "macro_f1": 0.8713,
+              "pr_auc": 0.9529,
+              "roc_auc": 0.966,
+              "confusion_matrix": {
+                "tn": 58,
+                "fp": 11,
+                "fn": 4,
+                "tp": 45
+              }
+            }
+          }
+        },
+        "git_commit": "365d610"
       }
     ],
     "E5b": [
+      {
+        "path": "E5b_distilroberta_own_dapt\\lr_1e-5\\seed_42\\val_metrics.json",
+        "experiment_key": "E5b",
+        "experiment_id": "E5b_distilroberta_own_dapt",
+        "benchmark_experiment_id": "E5b_distilroberta_own_dapt__lr_1e-5",
+        "base_model_name": "distilroberta-base",
+        "run_tag": "lr_1e-5",
+        "seed": 42,
+        "learning_rate": 1e-05,
+        "learning_rate_label": "1e-5",
+        "max_length": 512,
+        "num_train_epochs": 8,
+        "best_epoch": 6,
+        "macro_f1": 0.8885,
+        "recall": 0.9388,
+        "precision": 0.8214,
+        "f1_pos": 0.8762,
+        "accuracy": 0.8898,
+        "pr_auc": 0.9353,
+        "val_loss": 0.266315,
+        "val_threshold_analysis": {
+          "best_macro_f1": {
+            "threshold": 0.52,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": null,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 54,
+              "accuracy": 0.9068,
+              "precision": 0.8519,
+              "recall": 0.9388,
+              "f1_pos": 0.8932,
+              "macro_f1": 0.9052,
+              "pr_auc": 0.9353,
+              "roc_auc": 0.9565,
+              "confusion_matrix": {
+                "tn": 61,
+                "fp": 8,
+                "fn": 3,
+                "tp": 46
+              }
+            }
+          },
+          "recall_ge_90": {
+            "threshold": 0.52,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": 0.9,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 54,
+              "accuracy": 0.9068,
+              "precision": 0.8519,
+              "recall": 0.9388,
+              "f1_pos": 0.8932,
+              "macro_f1": 0.9052,
+              "pr_auc": 0.9353,
+              "roc_auc": 0.9565,
+              "confusion_matrix": {
+                "tn": 61,
+                "fp": 8,
+                "fn": 3,
+                "tp": 46
+              }
+            }
+          }
+        },
+        "git_commit": "365d610"
+      },
       {
         "path": "E5b_distilroberta_own_dapt\\seed_42\\val_metrics.json",
         "experiment_key": "E5b",
@@ -123,23 +837,410 @@
         "val_loss": 0.244378,
         "val_threshold_analysis": {},
         "git_commit": "unknown"
+      },
+      {
+        "path": "E5b_distilroberta_own_dapt\\lr_2e-5\\seed_42\\val_metrics.json",
+        "experiment_key": "E5b",
+        "experiment_id": "E5b_distilroberta_own_dapt",
+        "benchmark_experiment_id": "E5b_distilroberta_own_dapt__lr_2e-5",
+        "base_model_name": "distilroberta-base",
+        "run_tag": "lr_2e-5",
+        "seed": 42,
+        "learning_rate": 2e-05,
+        "learning_rate_label": "2e-5",
+        "max_length": 512,
+        "num_train_epochs": 8,
+        "best_epoch": 4,
+        "macro_f1": 0.8946,
+        "recall": 0.8571,
+        "precision": 0.8936,
+        "f1_pos": 0.875,
+        "accuracy": 0.8983,
+        "pr_auc": 0.9549,
+        "val_loss": 0.237903,
+        "val_threshold_analysis": {
+          "best_macro_f1": {
+            "threshold": 0.36,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": null,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 50,
+              "accuracy": 0.9237,
+              "precision": 0.9,
+              "recall": 0.9184,
+              "f1_pos": 0.9091,
+              "macro_f1": 0.9217,
+              "pr_auc": 0.9549,
+              "roc_auc": 0.9681,
+              "confusion_matrix": {
+                "tn": 64,
+                "fp": 5,
+                "fn": 4,
+                "tp": 45
+              }
+            }
+          },
+          "recall_ge_90": {
+            "threshold": 0.36,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": 0.9,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 50,
+              "accuracy": 0.9237,
+              "precision": 0.9,
+              "recall": 0.9184,
+              "f1_pos": 0.9091,
+              "macro_f1": 0.9217,
+              "pr_auc": 0.9549,
+              "roc_auc": 0.9681,
+              "confusion_matrix": {
+                "tn": 64,
+                "fp": 5,
+                "fn": 4,
+                "tp": 45
+              }
+            }
+          }
+        },
+        "git_commit": "365d610"
+      },
+      {
+        "path": "E5b_distilroberta_own_dapt\\lr_3e-5\\seed_42\\val_metrics.json",
+        "experiment_key": "E5b",
+        "experiment_id": "E5b_distilroberta_own_dapt",
+        "benchmark_experiment_id": "E5b_distilroberta_own_dapt__lr_3e-5",
+        "base_model_name": "distilroberta-base",
+        "run_tag": "lr_3e-5",
+        "seed": 42,
+        "learning_rate": 3e-05,
+        "learning_rate_label": "3e-5",
+        "max_length": 512,
+        "num_train_epochs": 8,
+        "best_epoch": 5,
+        "macro_f1": 0.9137,
+        "recall": 0.9388,
+        "precision": 0.8679,
+        "f1_pos": 0.902,
+        "accuracy": 0.9153,
+        "pr_auc": 0.9645,
+        "val_loss": 0.243116,
+        "val_threshold_analysis": {
+          "best_macro_f1": {
+            "threshold": 0.56,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": null,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 51,
+              "accuracy": 0.9322,
+              "precision": 0.902,
+              "recall": 0.9388,
+              "f1_pos": 0.92,
+              "macro_f1": 0.9306,
+              "pr_auc": 0.9645,
+              "roc_auc": 0.9749,
+              "confusion_matrix": {
+                "tn": 64,
+                "fp": 5,
+                "fn": 3,
+                "tp": 46
+              }
+            }
+          },
+          "recall_ge_90": {
+            "threshold": 0.56,
+            "selection_metric": "macro_f1",
+            "min_recall_constraint": 0.9,
+            "metrics": {
+              "n_samples": 118,
+              "n_positives": 49,
+              "n_pred_positives": 51,
+              "accuracy": 0.9322,
+              "precision": 0.902,
+              "recall": 0.9388,
+              "f1_pos": 0.92,
+              "macro_f1": 0.9306,
+              "pr_auc": 0.9645,
+              "roc_auc": 0.9749,
+              "confusion_matrix": {
+                "tn": 64,
+                "fp": 5,
+                "fn": 3,
+                "tp": 46
+              }
+            }
+          }
+        },
+        "git_commit": "365d610"
       }
     ]
   },
-  "multiseed_summaries": [],
-  "max_length_ablations": [],
+  "multiseed_summaries": [
+    {
+      "experiment_key": "E3",
+      "experiment_id": "E3_climatebert_f",
+      "learning_rate": 3e-05,
+      "learning_rate_label": "3e-5",
+      "max_length": 256,
+      "num_train_epochs": 8,
+      "seeds": [
+        42,
+        123,
+        2025
+      ],
+      "n_seeds": 3,
+      "macro_f1": {
+        "mean": 0.9287,
+        "std": 0.0048
+      },
+      "recall": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "precision": {
+        "mean": 0.8547,
+        "std": 0.0085
+      },
+      "f1_pos": {
+        "mean": 0.9216,
+        "std": 0.005
+      },
+      "pr_auc": {
+        "mean": 0.9589,
+        "std": 0.0092
+      }
+    },
+    {
+      "experiment_key": "E3",
+      "experiment_id": "E3_climatebert_f",
+      "learning_rate": 3e-05,
+      "learning_rate_label": "3e-5",
+      "max_length": 512,
+      "num_train_epochs": 8,
+      "seeds": [
+        42,
+        123,
+        2025
+      ],
+      "n_seeds": 3,
+      "macro_f1": {
+        "mean": 0.923,
+        "std": 0.0085
+      },
+      "recall": {
+        "mean": 0.9932,
+        "std": 0.0118
+      },
+      "precision": {
+        "mean": 0.8491,
+        "std": 0.0161
+      },
+      "f1_pos": {
+        "mean": 0.9154,
+        "std": 0.0086
+      },
+      "pr_auc": {
+        "mean": 0.954,
+        "std": 0.0038
+      }
+    },
+    {
+      "experiment_key": "E5a",
+      "experiment_id": "E5a_distilroberta_no_dapt",
+      "learning_rate": 3e-05,
+      "learning_rate_label": "3e-5",
+      "max_length": 512,
+      "num_train_epochs": 8,
+      "seeds": [
+        42,
+        123,
+        2025
+      ],
+      "n_seeds": 3,
+      "macro_f1": {
+        "mean": 0.9045,
+        "std": 0.001
+      },
+      "recall": {
+        "mean": 0.9116,
+        "std": 0.0425
+      },
+      "precision": {
+        "mean": 0.8717,
+        "std": 0.0292
+      },
+      "f1_pos": {
+        "mean": 0.8902,
+        "std": 0.0045
+      },
+      "pr_auc": {
+        "mean": 0.9562,
+        "std": 0.0035
+      }
+    },
+    {
+      "experiment_key": "E5b",
+      "experiment_id": "E5b_distilroberta_own_dapt",
+      "learning_rate": 3e-05,
+      "learning_rate_label": "3e-5",
+      "max_length": 512,
+      "num_train_epochs": 8,
+      "seeds": [
+        42,
+        123,
+        2025
+      ],
+      "n_seeds": 3,
+      "macro_f1": {
+        "mean": 0.902,
+        "std": 0.0101
+      },
+      "recall": {
+        "mean": 0.9184,
+        "std": 0.0204
+      },
+      "precision": {
+        "mean": 0.8599,
+        "std": 0.0097
+      },
+      "f1_pos": {
+        "mean": 0.8881,
+        "std": 0.0121
+      },
+      "pr_auc": {
+        "mean": 0.9611,
+        "std": 0.0081
+      }
+    },
+    {
+      "experiment_key": "E4",
+      "experiment_id": "E4_deberta_v3_base",
+      "learning_rate": 2e-05,
+      "learning_rate_label": "2e-5",
+      "max_length": 512,
+      "num_train_epochs": 8,
+      "seeds": [
+        42,
+        123,
+        2025
+      ],
+      "n_seeds": 3,
+      "macro_f1": {
+        "mean": 0.8811,
+        "std": 0.0051
+      },
+      "recall": {
+        "mean": 0.8708,
+        "std": 0.0118
+      },
+      "precision": {
+        "mean": 0.8534,
+        "std": 0.009
+      },
+      "f1_pos": {
+        "mean": 0.8619,
+        "std": 0.006
+      },
+      "pr_auc": {
+        "mean": 0.8735,
+        "std": 0.0659
+      }
+    }
+  ],
+  "max_length_ablations": [
+    {
+      "experiment_key": "E3",
+      "learning_rate": 3e-05,
+      "learning_rate_label": "3e-5",
+      "num_train_epochs": 8,
+      "lengths": {
+        "256": {
+          "seeds": [
+            42,
+            123,
+            2025
+          ],
+          "macro_f1": {
+            "mean": 0.9287,
+            "std": 0.0048
+          },
+          "recall": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "precision": {
+            "mean": 0.8547,
+            "std": 0.0085
+          },
+          "pr_auc": {
+            "mean": 0.9589,
+            "std": 0.0092
+          }
+        },
+        "512": {
+          "seeds": [
+            42,
+            123,
+            2025
+          ],
+          "macro_f1": {
+            "mean": 0.923,
+            "std": 0.0085
+          },
+          "recall": {
+            "mean": 0.9932,
+            "std": 0.0118
+          },
+          "precision": {
+            "mean": 0.8491,
+            "std": 0.0161
+          },
+          "pr_auc": {
+            "mean": 0.954,
+            "std": 0.0038
+          }
+        }
+      }
+    }
+  ],
   "overall_best_val": {
-    "source": "single_seed_val",
-    "experiment_key": "E5b",
-    "experiment_id": "E5b_distilroberta_own_dapt",
-    "best_learning_rate": 2e-05,
-    "best_learning_rate_label": "2e-5",
-    "num_train_epochs": 5,
-    "best_epoch": 5,
-    "macro_f1": 0.8969,
-    "recall": 0.9388,
-    "precision": 0.8364,
-    "pr_auc": 0.9482,
-    "n_lrs_tested": 1
+    "source": "multiseed_val_mean",
+    "experiment_key": "E3",
+    "experiment_id": "E3_climatebert_f",
+    "learning_rate": 3e-05,
+    "learning_rate_label": "3e-5",
+    "max_length": 256,
+    "num_train_epochs": 8,
+    "seeds": [
+      42,
+      123,
+      2025
+    ],
+    "n_seeds": 3,
+    "macro_f1": {
+      "mean": 0.9287,
+      "std": 0.0048
+    },
+    "recall": {
+      "mean": 1.0,
+      "std": 0.0
+    },
+    "precision": {
+      "mean": 0.8547,
+      "std": 0.0085
+    },
+    "f1_pos": {
+      "mean": 0.9216,
+      "std": 0.005
+    },
+    "pr_auc": {
+      "mean": 0.9589,
+      "std": 0.0092
+    }
   }
 }
