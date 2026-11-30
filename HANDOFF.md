@@ -1,158 +1,132 @@
 # ClimateScope — Session Handoff & Continuation Guide
 
-> **Purpose:** Complete context transfer from Session 1 (Phases 0–3) to Session 2 (Phase 4 onward). Read this file together with `AGENTS.md` and `PROJECT_GOALS.md` before taking action.
+> **Purpose:** Complete context transfer from Sessions 1–2 (Phases 0–7 complete) to **Session 3 (Phase 8 onward: Kaggle T4 x2 Mini-DAPT + Transformer Fine-Tuning)**. Read this file together with `AGENTS.md` and `PROJECT_GOALS.md` before taking action.
 
 ---
 
 ## 1. Strategic & Architectural Decisions Locked In
 
-1. **Core Task & Label Boundary (Climate-Only, NOT Broad Environment):**
-   - Binary classification of corporate ESG/sustainability report paragraphs: **climate-related (`1`)** vs **not climate-related (`0`)**.
-   - **Why climate-only:** Ensures an apples-to-apples benchmark against `ClimateBERT`, matches TCFD/ISSB S2 scope, and maximizes intra-annotator Cohen's kappa.
-   - General environmental topics (biodiversity, waste, plastic packaging, water stewardship, SOx/NOx local pollution) are **`0`** unless explicitly linked to climate change or GHG/methane emissions in the paragraph.
+1. **Core Task & Label Boundary (Strictly Climate-Only, NOT Broad Environment):**
+   - Binary classification of corporate ESG/sustainability report paragraphs (`para_type == "body"`): **climate-related (`1`)** vs **not climate-related (`0`)**.
+   - Aligned with TCFD / ISSB IFRS S2 and ClimateBERT; general environmental topics (water, waste, plastic packaging, tailings, biodiversity, local `NOx/SOx/PM` air pollutants) and generic ESG boilerplate are **`0`** unless explicitly linked to climate change or GHG/methane emissions (`docs/annotation_guideline.md`).
 2. **Two-Stage Hybrid Architecture (Option 2):**
-   - **Stage 1 (Fine-Tuned Classifier — High-Recall Gatekeeper):** Trained and evaluated strictly on clean narrative paragraphs (`para_type == "body"`). High positive-class Recall is prioritized alongside Macro F1 so real climate disclosures are not dropped before Stage 2.
-   - **Stage 2 (Phase 13 LLM API Layer):** Consumes Stage 1 climate-positive paragraphs **plus** selectively extracted Markdown tables (`find_tables()`/`pdfplumber`) strictly from those climate-positive pages. Produces structured climate JSON (Pydantic-validated + evidence-matched to `page`/`paragraph_id`), an evidence-grounded Climate Executive Summary, and measured token-reduction statistics (~75–85% reduction).
-3. **Compute & Training Environment (Updated 2026-11-30):**
-   - Local machine: **Windows, Python 3.11.4 (system environment, no local GPU)**.
-   - Primary GPU training environment: **Kaggle Notebook (GPU T4 x2)**. Backup: Google Colab. AMD Developer Cloud (ROCm) is optional only (not on the critical path).
-   - Training precision: **FP32 default** (`fp16: false`, `bf16: false` — T4 lacks BF16 and DeBERTa-v3 can suffer FP16 instability; FP16 only as optional comparison experiment).
-   - Parallelism: Two independent single-GPU processes (`CUDA_VISIBLE_DEVICES=0` and `=1`) for parallel seeds or models (no DDP/multi-GPU).
-   - Batching: `per_device_train_batch_size: 8` (4 if OOM), `gradient_accumulation_steps: 4` (effective batch 32), `max_length: 512` with **dynamic padding**.
-4. **Language & Hygiene Rules:**
+   - **Stage 1 (Fine-Tuned High-Recall Climate Gatekeeper):** Trained and evaluated strictly on clean narrative paragraphs (`para_type == "body"`). Prioritizes **positive-class Recall** alongside **Macro F1** so true climate disclosures are not lost before Stage 2.
+   - **Stage 2 (Phase 13 LLM API Layer):** Consumes Stage 1 climate-positive paragraphs **plus** selectively extracted Markdown tables (`find_tables()`/`pdfplumber`) strictly from those climate-positive pages -> Pydantic-validated structured climate JSON + evidence-grounded Executive Summary + measured token-reduction statistics (~75–85%).
+3. **Annotation & Distillation Architecture (Locked in Phase 5):**
+   - **LLM-to-Encoder Knowledge Distillation + Dual-LLM Cross-Family Consensus:**
+     - **Train (`8` companies, `452` paragraphs):** Labeled via Groq API (`openai/gpt-oss-120b`, `reasoning_effort="low"`, `temperature=0.0`, Pydantic-validated).
+     - **Val (`2` companies, `118`) + Test (`2` companies, `180` 100% unbiased random) = `298` paragraphs:** Independently cross-labeled by **two distinct model families** (`openai/gpt-oss-120b` + `qwen/qwen3.8-27b`), achieving **Cohen's $\kappa = 0.9057$** (`286/298` [96.0%] unanimous; `12` disagreements transparently adjudicated per guideline in `configs/val_test_adjudications.json`).
+   - **External 100% Human-Labeled Benchmark (`climatebert/climate_detection` test split, `n=400`):** Evaluated alongside our 12-company split in Phases 7 & 10 to prevent evaluation circularity and validate generalization to human ground truth.
+4. **Controlled Own Mini-DAPT Decision (Locked for Phases 8–9):**
+   - User wants hands-on domain adaptation (not just quick off-the-shelf fine-tuning).
+   - **Architectural decision:** **`distilroberta-base` (82M)** selected as the Own Mini-DAPT backbone (Masked Language Modeling strictly on the **`3,292` unlabeled `body` paragraphs / `195,648` words** from the **8 Train companies ONLY** — zero Val/Test company leakage!).
+   - **Why `distilroberta-base` instead of `DeBERTa-v3-base` for MLM:** `microsoft/deberta-v3-base` was pretrained with ELECTRA-style RTD (no pretrained MLM head in HF weights), so it is fine-tuned directly for classification (**E4**). Using `distilroberta-base` enables a textbook **controlled 82M ablation** on identical architecture:
+     - **E5a:** `distilroberta-base` (No DAPT -> direct fine-tune)
+     - **E5b:** `distilroberta-base` + **Own Mini-DAPT** (`3,292` train-only paragraphs, MLM) -> fine-tune
+     - **E3:** `climatebert/distilroberta-base-climate-f` (48h public DAPT -> fine-tune)
+   - Compared alongside **E1** (`TF-IDF + LogReg`), **E2** (`Zero-Shot ClimateBERT`), and **E4** (`DeBERTa-v3-base`).
+5. **Compute & Environment:**
+   - Local machine: **Windows, Python 3.11.4, no local GPU** (`torch 2.14.0+cpu`, `torchvision 0.29.2` [upgraded in Session 2 to fix `torchvision::nms` mismatch], `transformers 4.57.0`, `datasets`, `openai`, `python-dotenv`, `pydantic`, `pymupdf`, `pdfplumber`, `datasketch`, `scikit-learn`, `pytest`). Local `.env` holds `GROQ_API_KEY` (gitignored).
+   - Primary GPU training environment: **Kaggle Notebook (GPU T4 x2)**. Backup: Google Colab. AMD Developer Cloud (ROCm) optional only.
+   - Training defaults: **FP32 default** (`fp16: false`, `bf16: false`), `max_length=512` + dynamic padding, `batch_size=8` (4 if OOM) × `grad_accum=4` (effective 32), independent single-GPU processes (`CUDA_VISIBLE_DEVICES=0` and `=1`, no DDP).
+6. **Language & Hygiene Rules:**
    - Code, comments, commit messages, and repo docs in **English**; user communication in **Turkish** (technical terms in English).
-   - Remote GitHub repo: `https://github.com/canakbs/environment-lm` (`main` branch).
-   - Never commit `data/raw/`, `data/processed/`, `data/annotations/`, `artifacts/`, or model weights.
+   - Remote repo: `https://github.com/canakbs/environment-lm` (`main` branch).
+   - Never commit `.env`, `data/raw/`, `data/processed/`, `data/annotations/`, `artifacts/`, or model checkpoints.
 
 ---
 
-## 2. Work Completed in Session 1 (Phases 0–3)
+## 2. Work Completed in Sessions 1–2 (Phases 0–7 — All Verified, `43/43` Tests Passing)
 
-### Phase 0 — Repo & Environment Setup (`Done`, committed `1284600`)
-- Created full `src/climatescope/` package layout, `pyproject.toml` (installed editable via `pip install -e .`), `requirements.txt`, `.gitignore`, `README.md`, `AGENTS.md`, `PROJECT_GOALS.md`.
-- Implemented reusable utilities: `utils/config.py` (YAML loader + project-root path resolver), `utils/seed.py` (`seed=42`), `utils/logging.py`.
-- Installed `datasketch` (`2.0.0`); system Python already has `pymupdf`, `pdfplumber`, `pandas`, `pyarrow`, `scikit-learn`, `transformers`, `datasets`, `torch`, `accelerate`, `matplotlib`, `pydantic`, `pytest`. *(Only `evaluate` is still not installed locally; install when needed in Phase 7/9.)*
+### Phases 0–3 (Session 1 — Commits `1284600`, `6291be5`, `73141ef`)
+- **Phase 0:** Repo skeleton, `pyproject.toml`, `requirements.txt`, `.gitignore`, YAML configs, `utils/{config,seed,logging}.py`, smoke tests.
+- **Phase 1 & 2:** `ingestion/register_reports.py` + `processing/diagnostics.py`. Caught 2 low-text PDFs (`metro_ag_2022`, `tesla_2022`), replaced with 3 clean PDFs (`shell_2022`, `woodside_energy_2022`, `rwe_2024`) -> **12 unique companies**, **7 sectors**, **816 pages**, **0 flagged PDFs**.
+- **Phase 3 (v2 verified):** `processing/{pdf_extractor,paragraph_splitter,cleaner,build_corpus}.py` -> `data/processed/paragraphs.parquet` (**4,681 rows × 10 cols**, `4,528 body`, `49 index`, `43 footnote`, `42 disclaimer`, `19 quote`; exact + MinHash near-dedup `Jaccard >= 0.90`; 15,034-token lexicon dehyphenation; `paragraph_counts.csv` + `spot_check.md`).
 
-### Phase 1 & Phase 2 — Report Registration & PDF Diagnostics (`Done`, committed `6291be5`)
-- Implemented `src/climatescope/ingestion/register_reports.py` (`configs/report_metadata.yaml` -> `data/metadata/reports.csv`) and `src/climatescope/processing/diagnostics.py` (`reports/diagnostics/pdf_diagnostics.csv` + auto-generated `reports/diagnostics/pdf_diagnostics_summary.md`).
-- **Diagnostics caught 2 unusable PDFs** in the initial batch: `OTC_MTAGF_2022.pdf` (METRO AG, 5.0 words/page, outlined text) and `NASDAQ_TSLA_2022.pdf` (Tesla, 27.0 words/page, slide deck).
-- User replaced those 2 PDFs with 3 text-rich corporate reports (`NYSE_SHEL_2022.pdf`, `NYSE_WDS_2022.pdf`, `OTC_RWNEF_2024.pdf`), giving **12 unique companies** across **7 sectors**, **816 total pages**, **391,268 total words**, **0 flagged PDFs** (target split restored to **8 train / 2 val / 2 test**).
+### Phase 4 — Annotation Preparation (`Done`, Commits `d2f80ef`, `eb4f436`)
+- **`docs/annotation_guideline.md`:** Strictly climate-only (`1` vs `0`) guideline, 18 sector-grounded edge cases, 5 tie-breaker rules, blind QA protocol.
+- **`src/climatescope/annotation/sampler.py`:** Water-filling company-stratified `body`-only sampler (`seed=42`, `target_total=750`, Option A: 100% `unbiased_random` `90`/company on `Shell plc` & `Sims Limited` [`180`], 65/35 `hybrid` on remaining 10 companies [`570`]). Splits cleanly into `gold_val_test_pool.csv` (`298`) & `silver_train_pool.csv` (`452`). Diagnostics committed in `reports/diagnostics/sampling_summary.{csv,md}`.
+- **`src/climatescope/annotation/labeler_cli.py`:** Strictly blind terminal CLI with atomic writes & resume (retained as reusable QA tool).
+- **`src/climatescope/annotation/llm_labeler.py`:** Micro-batched (`batch_size=8`) Groq OpenAI-compatible labeler with Pydantic validation, adaptive `x-ratelimit-*` TPM pacing, `429` retry/backoff, single-item fallback, and atomic resume.
 
-### Phase 3 — Layout-Aware Extraction, Segmentation, Cleaning & Dedup (`Done — v2 verified`, **uncommitted locally!**)
-- Built 4 modules:
-  - `src/climatescope/processing/pdf_extractor.py`: PyMuPDF `get_text("dict")`, two-pass repeating header/footer & standalone margin page-number removal (top/bottom 8%, >=30% pages), full-width band slicing + recursive XY-cut multi-column reading order, **span-level bold/font-size heading separation**, and **span-level superscript footnote stripping** (protecting `CO2`, `CH4`, `m2`, `Scope 1`, etc.).
-  - `src/climatescope/processing/paragraph_splitter.py`: Within-column, cross-column, and **cross-page merge pass** for mid-sentence breaks; **15,034-token corpus-lexicon + compound-rule dehyphenation**; glyph normalization (`Ǣ`, Wingdings PUA, Bayer `//` -> `•`); safe fallback footnote marker cleanup; sentence-boundary splitting for `>250` word paragraphs.
-  - `src/climatescope/processing/cleaner.py`: Config-driven quality filters (`25–250` words, numeric/table noise, dot-leader & dotless TOCs, ALL-CAPS & spaced-letter banners, English check), non-destructive **`para_type` tagging** (`body`, `index`, `footnote`, `disclaimer`, `quote`), exact SHA-256 dedup, and `datasketch` MinHash LSH + exact Jaccard (`>= 0.90`) near-dedup.
-  - `src/climatescope/processing/build_corpus.py`: End-to-end CLI (`python -m climatescope.processing.build_corpus`).
-- **Verified Phase 3 v2 Outputs:**
-  - `data/processed/paragraphs.parquet` (gitignored): **4,681 rows × 10 columns** (`document_id, company, sector, report_year, report_type, page, paragraph_id, para_type, text, n_words`), **0 nulls**, words in `25–249`.
-  - `para_type` distribution: **`body`: 4,528 (96.7%)** | `index`: 49 | `footnote`: 43 | `disclaimer`: 42 | `quote`: 19.
-  - Exact dups removed: 12 within-company, 0 cross-company; Near dups removed: 2 within-company, 0 cross-company.
-  - Residual artifact scan across all 4,681 paragraphs: `over-thecounter`, `riskbased`, `nextgeneration`, `dietrelated`, `supplierspecific`, `gasfired`, `year-onyear`, `coowner`, `Ǣ`, `// ` -> **all 0**.
-  - Diagnostics: `reports/diagnostics/paragraph_counts.csv` and `reports/diagnostics/spot_check.md` (240 sampled paragraphs, 20/company, with `para_type`).
-  - Tests: `pytest -v` -> **23/23 PASSED** (`test_smoke.py`, `test_register_reports.py`, `test_diagnostics.py`, `test_processing.py`).
+### Phase 5 — Annotation & Dual-LLM Cross-Family QA (`Done`, Commit `d7e4acd`)
+- **Train (`452` paragraphs, 8 companies, 6 sectors):** Labeled with Groq `openai/gpt-oss-120b` (`0` errors/fallbacks; `131` positive [`29.0%`], `321` negative; `446` high / `6` medium / `0` low confidence; `reports/diagnostics/silver_train_summary.json`).
+- **Val + Test (`298` paragraphs, 4 companies):** Independently cross-labeled by `openai/gpt-oss-120b` (`90` pos) and `qwen/qwen3.8-27b` (`94` pos) via `annotation/agreement.py`:
+  - **Inter-LLM Cohen's $\kappa = 0.9057$** (*Almost Perfect Agreement*; `286/298` [`96.0%`] unanimous; `Sims Limited` `90/90` 100% unanimous).
+  - **12 disagreements** adjudicated strictly against `docs/annotation_guideline.md` and logged transparently in `configs/val_test_adjudications.json`.
+- **Unified Dataset:** Built via `src/climatescope/annotation/build_labels.py` -> `data/annotations/labels.csv` (gitignored, **750 rows**: `223` positive [`29.7%`], `527` negative [`70.3%`]). Commit-safe summaries: `reports/diagnostics/annotation_summary.{json,md}` & `dual_llm_val_test_agreement.json`.
 
-### Current Per-Company Clean Corpus Summary (12 Companies)
+### Phase 6 — Company-Based Split (`Done`, Commit `666efb1`)
+- **`src/climatescope/data/splits.py`** + **`tests/test_splits.py`** -> committed **`data/splits/splits.json`**:
+  - **`train` (8 companies, 6 sectors):** `Bayer AG`, `Danone`, `Google (Alphabet)`, `Lanthanein Resources`, `Northern Oil and Gas`, `RWE AG`, `Whitehaven Coal`, `Woodside Energy` -> **`452` paragraphs (`131` pos, `29.0%`)**.
+  - **`val` (2 companies, 2 sectors):** `Phillips 66` (Energy), `Triple Flag Precious Metals` (Materials) -> **`118` paragraphs (`49` pos, `41.5%`)**.
+  - **`test` (2 companies, 2 sectors — SACRED, 100% `unbiased_random`):** `Shell plc` (Energy), `Sims Limited` (Industrials) -> **`180` paragraphs (`43` pos, `23.9%`)**.
+- **Exhaustive Cross-Split Leakage Audit (`155,936` pairs):** `0` company overlap, `0` ID overlap, `0` exact-text overlap, `0` near-duplicate overlap (**`max_cross_split_jaccard = 0.0851`** vs `0.90` threshold).
 
-| Company | Sector | Pages | Final Paragraphs | `body` | Non-body (`index/fn/disc/quote`) | Mean Words |
+### Phase 7 — CPU Baselines (`Done`, Commit `bb00975`)
+- Implemented `evaluation/metrics.py`, `training/baseline.py` (**E1**), `evaluation/zero_shot_climatebert.py` (**E2**), `tests/test_metrics.py` (**`43/43` unit tests passing**). Sacred test split remains completely untouched for Phase 10.
+- **Verified Results (`reports/benchmark_results.csv` & `reports/runs/`):**
+
+| Experiment | Split | Macro F1 (`95% CI`) | Recall (`1`) | Precision (`1`) | PR-AUC | Throughput (para/s) |
 |---|---|---:|---:|---:|---:|---:|
-| Bayer AG | Healthcare | 157 | 1,264 | 1,255 | 9 | 70.4 |
-| Woodside Energy | Energy | 128 | 735 | 705 | 30 | 53.5 |
-| Google (Alphabet) | Technology | 86 | 693 | 685 | 8 | 58.0 |
-| Shell plc | Energy | 91 | 426 | 387 | 39 | 60.3 |
-| Whitehaven Coal | Energy | 58 | 354 | 351 | 3 | 42.5 |
-| Phillips 66 | Energy | 88 | 338 | 331 | 7 | 56.1 |
-| Triple Flag Precious Metals | Materials | 77 | 318 | 289 | 29 | 68.2 |
-| Sims Limited | Industrials | 32 | 238 | 229 | 9 | 61.5 |
-| Danone | Consumer Staples | 31 | 120 | 120 | 0 | 61.2 |
-| Northern Oil and Gas | Energy | 32 | 90 | 71 | 19 | 52.1 |
-| RWE AG | Utilities | 20 | 66 | 66 | 0 | 47.9 |
-| Lanthanein Resources | Materials | 16 | 39 | 39 | 0 | 46.5 |
-| **TOTAL** | **7 sectors** | **816** | **4,681** | **4,528** | **153** | **25–249** |
+| **E1: TF-IDF + LogReg** | `val` (`n=118`) | **0.8106** `[0.735, 0.879]` | **0.6939** (`15` FN) | **0.8500** (`6` FP) | **0.8958** | `20,784.5` |
+| **E2: Zero-Shot ClimateBERT** | `val` (`n=118`) | **0.6007** `[0.508, 0.687]` | **1.0000** (`0` FN) | **0.5213** (`45` FP) | **0.8108** | `11.98` |
+| **E1: TF-IDF + LogReg** | `external_climatebert_test` (`n=400`) | **0.5057** `[0.455, 0.553]` | 0.3937 | 0.9921 | 0.9482 | `20,784.5` |
+| **E2: Zero-Shot ClimateBERT** | `external_climatebert_test` (`n=400`) | **0.9572** `[0.931, 0.979]` | 0.9812 | 0.9843 | 0.9982 | `6.46` |
 
-> **Important note for Phase 4 sampling:** Paragraph volume is highly skewed (`Bayer 1,255` vs `Lanthanein 39`, `RWE 66`, `NOG 71`). Phase 4 `sampler.py` MUST filter to `para_type == "body"` and use **company-stratified sampling with per-company caps**!
+- **Key Scientific Takeaways Already Established:**
+  1. **E1 (TF-IDF)** misses `30.6%` of climate disclosures (`recall=0.6939`) and tries to memorize train company tokens (`woodside`, `narrabri`, `rwe`) — empirically validating our company-based split!
+  2. **E2 (Zero-Shot ClimateBERT)** achieves `0.9572` F1 on its own external human test set (confirming zero pipeline bugs) but collapses to `0.6007` F1 (`45/69` false positives!) on full corporate ESG reports due to its ~80% positive prior / broad-ESG drift — proving why domain-specific fine-tuning for Stage 1 is essential.
 
 ---
 
-## 3. Exact Next Steps (Phase 4 -> Phase 13)
+## 3. Exact Next Steps (Session 3: Phase 8 -> Phase 13)
 
-### Immediate First Action in New Chat
-1. **Commit & push Phase 3 v2 + Kaggle config/doc updates** (currently modified/untracked locally: `AGENTS.md`, `PROJECT_GOALS.md`, `HANDOFF.md`, `configs/{climatebert,deberta,modernbert}.yaml`, `src/climatescope/processing/{pdf_extractor,paragraph_splitter,cleaner,build_corpus}.py`, `tests/test_processing.py`, `reports/diagnostics/{paragraph_counts.csv,spot_check.md}`). Confirm user approval on `spot_check.md` first if not yet confirmed.
+### Phase 8 — Kaggle GPU T4 x2 Training & Mini-DAPT Setup (IMMEDIATE NEXT PHASE)
+1. **Export Train-Only Unlabeled DAPT Corpus (Leakage-Free!):**
+   - Helper script or step exporting strictly the **`3,292` `body` paragraphs (`195,648` words)** from the **8 Train companies** (`data/processed/train_unlabeled_dapt.parquet`, gitignored) — physically excluding Val & Test companies so unsupervised MLM has zero data leakage.
+2. **Configs:**
+   - Add **`configs/dapt_distilroberta.yaml`**:
+     - MLM Mini-DAPT settings (`base_model: distilroberta-base`, `mlm_probability: 0.15`, `max_length: 512`, `epochs: 5–10`, `lr: 5e-5`, `batch_size: 8`, `grad_accum: 4`, `fp16: false`, 90/10 train-internal MLM validation split for perplexity logging).
+     - Fine-tuning settings for **E5a** (`distilroberta-base`, no DAPT control) & **E5b** (`distilroberta-base` initialized from our Mini-DAPT checkpoint).
+3. **Training Modules (Device-Agnostic `cuda`/`cpu`, FP32 Default, Dynamic Padding, Epoch Checkpoints + `--resume_from_checkpoint`):**
+   - **`src/climatescope/training/train_dapt_mlm.py`**: Runs MLM Mini-DAPT on `distilroberta-base`, logs initial vs final MLM perplexity (`reports/runs/E5_dapt_mlm/seed_42/mlm_metrics.json`), and saves adapted model/tokenizer to `artifacts/E5_dapt_mlm/seed_42/best_model/`.
+   - **`src/climatescope/training/train_transformer.py`**: Unified classifier trainer for **E3** (`ClimateBERT-F`), **E4** (`DeBERTa-v3-base`), **E5a** (`distilroberta-base` control), **E5b** (`distilroberta-base` + Own Mini-DAPT), and optional **E6** (`ModernBERT-base`). Early stopping on `val` Macro F1, saves best checkpoint + trainer state every epoch, evaluates on `val` (plus optional `--eval-external` on `climatebert/climate_detection` test — NEVER touches sacred test split during training!), logs `reports/runs/<experiment>/<seed>/val_metrics.json` + upserts `reports/benchmark_results.csv`.
+4. **Kaggle Execution Helpers & Thin Notebook:**
+   - **`scripts/check_gpu.py`**: prints `torch.cuda.is_available()`, GPU count/names, VRAM, `torch.__version__`, `transformers.__version__`.
+   - **`scripts/smoke_test.sh`**: runs a fast 20–30 sample smoke test of both `train_dapt_mlm.py` (1 short step) and `train_transformer.py` (1 short epoch/step) — must pass before full training!
+   - **`scripts/run_experiments.sh`**: orchestrates Mini-DAPT + parallel single-GPU (`CUDA_VISIBLE_DEVICES=0` & `=1`) training runs cleanly (no DDP).
+   - **`notebooks/kaggle_runner.ipynb`**: thin runner ONLY (no training logic): `git clone` + pinned commit checkout, `pip install -e .`, link private Kaggle Dataset (`/kaggle/input/climatescope-data/{labels.csv,splits.json,train_unlabeled_dapt.parquet}`), run `check_gpu.py`, run `smoke_test.sh`, run `run_experiments.sh`, zip/persist `reports/runs/` and best model checkpoints in `/kaggle/working/`.
+5. **Unit Tests:** `tests/test_training.py` (tiny CPU smoke test / collator / checkpoint resume / DAPT zero-Val/Test-leakage check).
+6. **Human One-Time Kaggle Gate (Stop & Guide User):**
+   - Phone-verified Kaggle account -> create Private Kaggle Dataset containing `labels.csv`, `splits.json`, `train_unlabeled_dapt.parquet` -> Kaggle Notebook with `Accelerator = GPU T4 x2`, `Internet = On`, `HF_TOKEN` secret -> run `kaggle_runner.ipynb`!
 
-### Phase 4 — Annotation Preparation (Next Implementation Phase)
-- Write **`docs/annotation_guideline.md`** (English): clear climate-only (`1`) vs non-climate / general environment (`0`) decision rules, concrete edge-case examples drawn from our actual sectors (e.g., renewable energy tied to emissions vs energy cost; water stress tied to climate change vs general water management; methane vs SOx/NOx air pollution; fossil fuel LNG transition claims; circular packaging vs carbon footprint). **Stop for user guideline approval.**
-- Implement **`src/climatescope/annotation/sampler.py`**:
-  - Select **600–800 paragraphs** strictly from `para_type == "body"`.
-  - **Company-balanced stratified sampling** (handle smaller companies like Lanthanein 39 / RWE 66 / NOG 71 gracefully, cap large companies like Bayer/Woodside/Google so no company dominates).
-  - **Hybrid sampling (random + keyword-enriched pool)** documented cleanly (recording `sampling_source: random | keyword` per row so data card & split analysis stay transparent).
-  - **Important methodological note:** Keep **unbiased random sampling** (or a clearly documented fixed protocol) on candidate test companies so test distribution reflects real-world deployment! Discuss with user whether to designate the 2 test companies *before* hybrid keyword sampling (recommended!) or apply a documented protocol uniformly.
-- Implement **`src/climatescope/annotation/labeler_cli.py`**:
-  - Terminal UI showing paragraph text only (optionally hiding company name to minimize bias). **NEVER display any model predictions.**
-  - Controls: `1` (climate), `0` (not climate), `s` (skip/ambiguous), `b` (back), `q` (quit).
-  - Writes immediately to `data/annotations/labels.csv` (gitignored) with resume support + progress counter.
-- Unit tests for sampler & labeler persistence (`tests/test_annotation.py`).
+### Phase 9 — Mini-DAPT & Fine-Tuning Runs on Kaggle T4 x2
+- Order of execution:
+  1. `smoke_test.sh` (verify GPU, VRAM, runtime).
+  2. **Mini-DAPT (`train_dapt_mlm.py`)** on `distilroberta-base` (`3,292` train-only paragraphs) -> verify MLM perplexity drop.
+  3. Single-seed (`seed=42`) runs of **E3** (`ClimateBERT-F`), **E4** (`DeBERTa-v3-base`), **E5a** (`distilroberta-base` no-DAPT), **E5b** (`distilroberta-base` + Own Mini-DAPT) — running 2 models in parallel across `CUDA_VISIBLE_DEVICES=0` and `=1`.
+  4. Validation LR sweep (`1e-5, 2e-5, 3e-5`) on top architecture(s).
+  5. **3 seeds (`42, 123, 2025`)** for the best model(s) (`mean +/- std`) + optional `max_length=256 vs 512` ablation.
+- Export `reports/runs/<experiment>/<seed>/val_metrics.json` back to git (never commit checkpoints!).
 
-### Phase 5 — Human Labeling & Quality Assurance
-- Human labels 600–800 paragraphs (quick check after first 300).
-- Implement **`src/climatescope/annotation/agreement.py`**: re-label a random 10% subset after a few days, compute **intra-annotator Cohen's kappa**; refine guideline if kappa is low.
-- Create **`notebooks/02_annotation_analysis.ipynb`**: class balance, company/sector distribution, sampling-source breakdown.
+### Phase 10 — Final Single-Shot Test Evaluation & Error Analysis
+- `evaluation/benchmark.py`: evaluate **E1, E2, E3, E4, E5a, E5b** **ONCE** on our sacred 180-paragraph unbiased test set (`Shell plc` + `Sims Limited`) + external human `climatebert/climate_detection` test (`n=400`) -> `reports/benchmark_results.csv` with Macro F1, positive Recall, Precision, Accuracy, PR-AUC, Confusion Matrix, **bootstrap 95% CI**, and per-company/per-sector breakdown.
+- `evaluation/latency.py`: CPU & GPU latency and throughput (`paragraphs/sec`).
+- `evaluation/error_analysis.py` + `notebooks/03_error_analysis.ipynb`: categorize misclassifications.
+- `reports/evaluation_report.md`: every number generated programmatically from CSVs/JSONs.
 
-### Phase 6 — Company-Based Split
-- Implement **`src/climatescope/data/splits.py`**:
-  - Company-level split: **8 train / 2 val / 2 test** companies.
-  - Ensure sector diversity in val and test, and `>= 25–30` positive examples in both val and test.
-  - Write and **commit** `data/splits/splits.json` (company assignments + `paragraph_id` lists).
-  - Unit test verifying **zero company overlap** and **zero exact/near-duplicate text leakage** between train and val/test.
-- **Stop for user split approval (locked once approved).**
-
-### Phase 7 — CPU Baselines
-- Implement **`src/climatescope/evaluation/metrics.py`** (accuracy, precision, recall, macro F1, PR-AUC, confusion matrix, bootstrap 95% CI) + unit tests on hand-crafted examples.
-- **E1 (`src/climatescope/training/baseline.py`):** TF-IDF + Logistic Regression tuned strictly on validation (`configs/baseline.yaml`).
-- **E2:** Unmodified `climatebert/distilroberta-base-climate-detector` inference on val/test (CPU). Optional sanity check on `climatebert/climate_detection` test set (400 paragraphs, CC BY-NC-SA 4.0).
-- Write first rows of `reports/benchmark_results.csv`.
-
-### Phase 8 — Kaggle Notebook (GPU T4 x2) Training Setup
-- **Human one-time setup:** Phone-verified Kaggle account; upload labeled CSV + `splits.json` as a **private Kaggle Dataset**; Notebook settings: `Accelerator = GPU T4 x2`, `Internet = On`; add `HF_TOKEN` (and optional `WANDB_API_KEY`) to Kaggle Secrets; check weekly GPU quota (~30 hrs).
-- **Agent deliverables:**
-  - `scripts/check_gpu.py`: `torch.cuda.is_available()`, GPU count/names, VRAM, `torch.__version__`.
-  - `scripts/smoke_test.sh`: 20–30 samples, 1 short train step + 1 eval step (must pass before full runs).
-  - `scripts/run_experiments.sh`: sequential/parallel runner executing configs cleanly (device-agnostic `cuda`/`cpu`).
-  - `notebooks/kaggle_runner.ipynb`: **thin runner only** (no training logic): `git clone` + `git checkout <sha>`, `pip install -e .`, link/copy private dataset from `/kaggle/input/...`, run `check_gpu.py`, run `bash scripts/run_experiments.sh <config>`, save metrics/logs/best checkpoint to `/kaggle/working/`.
-  - Session resilience (9-hr limit): epoch-end checkpoint + trainer state saving, `--resume_from_checkpoint`, standardized metric export at `reports/runs/<experiment>/<seed>/metrics.json` (only metrics/logs enter git; checkpoints never enter git).
-  - Optional AMD Developer Cloud: if credits arrive, run identical configs for ROCm verification (30-day clock; destroy VM when done).
-
-### Phase 9 — Fine-Tuning on Kaggle T4 x2
-- Shared defaults (already updated in `configs/{deberta,climatebert,modernbert}.yaml`): `max_length=512` + dynamic padding, `batch_size=8` (4 if OOM), `grad_accum=4` (effective 32), `epochs=3–5`, `lr=2e-5` (grid `1e-5, 2e-5, 3e-5`), `weight_decay=0.01`, AdamW + linear, `warmup_ratio=0.06`, early stopping on val Macro F1, **FP32 default** (FP16 optional experiment only; compare vs FP32 for DeBERTa-v3).
-- Parallel execution on T4 x2: two independent single-GPU processes (`CUDA_VISIBLE_DEVICES=0` and `=1`), no DDP.
-- Order: smoke test (measure 1-epoch runtime first) -> single-seed **E4** (`microsoft/deberta-v3-base`) & **E3** (`climatebert/distilroberta-base-climate-f`) -> val LR sweep -> **3 seeds** (`42, 123, 2025`) for best model (`mean +/- std`) -> optional **E5** (`answerdotai/ModernBERT-base`, skip & document if incompatible/slow on T4).
-- All seeds fixed (`random`, `numpy`, `torch`, Trainer `seed` + `data_seed`); log config + seed + git commit hash + metrics.
-
-### Phase 10 — Final Test Evaluation & Error Analysis
-- `evaluation/benchmark.py`: evaluate all models **once** on sacred test set -> `reports/benchmark_results.csv` (Macro F1, positive Recall, Precision, Accuracy, PR-AUC, confusion matrix, **bootstrap 95% CI**).
-- `evaluation/latency.py`: CPU & GPU inference latency + throughput (paragraphs/sec).
-- Ablation: `max_length` 256 vs 512. Per-company/per-sector test breakdown.
-- `evaluation/error_analysis.py` + `notebooks/03_error_analysis.ipynb`: export misclassifications for manual categorization (general sustainability, environmental protection, renewable energy, climate risk, carbon reduction, net-zero).
-- Every number in `reports/evaluation_report.md` generated programmatically from CSVs.
-
-### Phase 11 — Stage 1 Inference CLI
-- `python -m climatescope.inference.predict --pdf <path> --model <path_or_hub_id> --out output/`
-- Outputs: `climate_analysis.json`, `climate_paragraphs.csv` (page, paragraph_id, score, text), console summary. Optional FastAPI endpoint (`POST /analyze`).
-
-### Phase 12 — Docker, Tests & Documentation
-- `Dockerfile` (CPU inference image; Kaggle CUDA training note in `README.md`).
-- Complete `pytest` suite (`extraction`, `cleaning`, `dedup`, `split leakage`, `metrics`, `inference`).
-- Portfolio-grade English docs: `README.md`, `docs/data_card.md`, `docs/model_card.md`, `reports/evaluation_report.md`.
-- **Human gate:** Final review & public release decision (including annotation distribution policy).
-
-### Phase 13 — Stage 2 LLM Extraction & Evidence-Grounded Summary (Option 2 Hybrid)
-- Runs **strictly** on Stage 1 climate-positive paragraphs **plus** selectively extracted Markdown tables (`find_tables()`/`pdfplumber`) from those climate-positive pages only.
-- Structured JSON schema (`topic, scope, target, target_year, baseline_year, unit, evidence{page, paragraph_id}`), `null` when absent, Pydantic validation, source-paragraph evidence verification, evidence-grounded Executive Summary, token-reduction statistics, and 20–30 paragraph manual accuracy check.
+### Phases 11–13 — Productization, Packaging & Stage 2 Hybrid LLM Pipeline
+- **Phase 11:** Stage 1 CLI inference (`python -m climatescope.inference.predict --pdf <path> --model <path> --out output/`) -> `climate_analysis.json`, `climate_paragraphs.csv`, optional FastAPI.
+- **Phase 12:** CPU `Dockerfile`, full `pytest` suite, portfolio-grade `README.md`, `docs/data_card.md`, `docs/model_card.md`, final human public-release gate.
+- **Phase 13:** Stage 2 LLM API pipeline (Groq / OpenAI-compatible) running strictly on Stage 1 climate-positive paragraphs **plus** selectively extracted Markdown tables (`find_tables()`/`pdfplumber`) from those climate-positive pages only -> Pydantic-validated structured climate JSON, source-paragraph evidence verification, evidence-grounded Executive Summary, measured token-reduction statistics, and 20–30 item manual accuracy audit.
 
 ---
 
-## 4. Suggested Prompt to Start Session 2
+## 4. Suggested Prompt to Start Session 3
 
 ```text
 Bu repo ClimateScope projesi. Önce HANDOFF.md, AGENTS.md ve PROJECT_GOALS.md dosyalarını oku.
-Faz 0–3 tamamlandı (23/23 pytest geçiyor). Faz 3 çıktılarını commit+push edip Faz 4 (annotation_guideline.md, company-stratified sampler.py ve blind labeler_cli.py) ile devam edelim.
+Faz 0–7 tamamlandı (43/43 pytest geçiyor; 750 paragraflık dual-LLM consensus etiketleri, leakage-free 8/2/2 splits.json ve E1/E2 CPU baseline'ları hazır).
+Şimdi Faz 8 (Kaggle GPU T4 x2 kurulumu: train-only 3,292 paragraflık distilroberta-base Mini-DAPT MLM scripti train_dapt_mlm.py, train_transformer.py, configs/dapt_distilroberta.yaml, scripts/check_gpu.py, smoke_test.sh, run_experiments.sh, ince notebooks/kaggle_runner.ipynb ve testleri) ile devam edelim.
 ```
