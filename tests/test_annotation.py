@@ -15,6 +15,10 @@ from climatescope.annotation.agreement import (
     compute_agreement,
     sample_relabel_subset,
 )
+from climatescope.annotation.build_labels import (
+    UNIFIED_LABEL_COLUMNS,
+    build_unified_labels,
+)
 from climatescope.annotation.labeler_cli import (
     LABEL_COLUMNS,
     load_existing_labels,
@@ -488,3 +492,102 @@ def test_agreement_compare_and_sample_relabel(tmp_path: Path) -> None:
         assert "label" not in (reader.fieldnames or [])
         relabel_rows = list(reader)
     assert len(relabel_rows) == 2
+
+
+def test_build_unified_labels_merges_and_adjudicates(tmp_path: Path) -> None:
+    def _write_csv(path: Path, rows: list[dict[str, object]]) -> None:
+        with path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
+            writer.writeheader()
+            writer.writerows(rows)
+
+    train_csv = tmp_path / "train.csv"
+    vt_p_csv = tmp_path / "vt_p.csv"
+    vt_s_csv = tmp_path / "vt_s.csv"
+    adj_json = tmp_path / "adj.json"
+    out_csv = tmp_path / "labels.csv"
+    summary_json = tmp_path / "summary.json"
+    summary_md = tmp_path / "summary.md"
+
+    _write_csv(
+        train_csv,
+        [
+            {
+                "paragraph_id": "tr_1", "document_id": "tr_doc", "company": "TrainCo",
+                "sector": "Tech", "report_year": 2024, "page": 1, "n_words": 40,
+                "sampling_source": "random", "sampling_stratum": "hybrid",
+                "label": 1, "confidence": "high", "rationale": "Scope 1",
+                "label_source": "llm_groq", "model_id": "openai/gpt-oss-120b",
+                "labeled_at_utc": "2026-11-30T00:00:00Z", "text": "Scope 1 emissions.",
+            }
+        ],
+    )
+    _write_csv(
+        vt_p_csv,
+        [
+            {
+                "paragraph_id": "val_1", "document_id": "val_doc", "company": "ValCo",
+                "sector": "Materials", "report_year": 2024, "page": 2, "n_words": 45,
+                "sampling_source": "random", "sampling_stratum": "hybrid",
+                "label": 1, "confidence": "high", "rationale": "TCFD",
+                "label_source": "llm_groq", "model_id": "openai/gpt-oss-120b",
+                "labeled_at_utc": "2026-11-30T00:00:00Z", "text": "TCFD risk.",
+            },
+            {
+                "paragraph_id": "test_1", "document_id": "test_doc", "company": "TestCo",
+                "sector": "Energy", "report_year": 2024, "page": 3, "n_words": 50,
+                "sampling_source": "random", "sampling_stratum": "unbiased_random",
+                "label": 0, "confidence": "medium", "rationale": "Water only",
+                "label_source": "llm_groq", "model_id": "openai/gpt-oss-120b",
+                "labeled_at_utc": "2026-11-30T00:00:00Z", "text": "TCFD water risk.",
+            },
+        ],
+    )
+    _write_csv(
+        vt_s_csv,
+        [
+            {
+                "paragraph_id": "val_1", "document_id": "val_doc", "company": "ValCo",
+                "sector": "Materials", "report_year": 2024, "page": 2, "n_words": 45,
+                "sampling_source": "random", "sampling_stratum": "hybrid",
+                "label": 1, "confidence": "high", "rationale": "TCFD",
+                "label_source": "llm_groq", "model_id": "qwen/qwen3.8-27b",
+                "labeled_at_utc": "2026-11-30T00:00:00Z", "text": "TCFD risk.",
+            },
+            {
+                "paragraph_id": "test_1", "document_id": "test_doc", "company": "TestCo",
+                "sector": "Energy", "report_year": 2024, "page": 3, "n_words": 50,
+                "sampling_source": "random", "sampling_stratum": "unbiased_random",
+                "label": 1, "confidence": "high", "rationale": "TCFD climate risk",
+                "label_source": "llm_groq", "model_id": "qwen/qwen3.8-27b",
+                "labeled_at_utc": "2026-11-30T00:00:00Z", "text": "TCFD water risk.",
+            },
+        ],
+    )
+    adj_json.write_text(
+        json.dumps({"adjudications": {"test_1": {"label": 1, "rule": "Section 3.5: TCFD"}}}),
+        encoding="utf-8",
+    )
+
+    out_df, summary = build_unified_labels(
+        train_csv=train_csv,
+        val_test_primary_csv=vt_p_csv,
+        val_test_secondary_csv=vt_s_csv,
+        adjudications_json=adj_json,
+        out_labels_csv=out_csv,
+        val_companies=["ValCo"],
+        test_companies=["TestCo"],
+        summary_json=summary_json,
+        summary_md=summary_md,
+    )
+    assert list(out_df.columns) == UNIFIED_LABEL_COLUMNS
+    assert len(out_df) == 3
+    assert summary["val_test_dual_llm"] == {
+        "total": 2, "unanimous": 1, "adjudicated": 1, "unanimous_rate": 0.5
+    }
+    test_row = out_df[out_df["paragraph_id"] == "test_1"].iloc[0]
+    assert int(test_row["label"]) == 1
+    assert test_row["label_provenance"] == "dual_llm_adjudicated"
+    assert summary_json.is_file()
+    assert summary_md.is_file()
+    assert "TCFD water risk." not in summary_md.read_text(encoding="utf-8")

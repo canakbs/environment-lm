@@ -1,0 +1,171 @@
+{
+  "total_paragraphs": 750,
+  "total_positives": 223,
+  "total_negatives": 527,
+  "overall_positive_rate": 0.2973,
+  "provenance_counts": {
+    "llm_silver_train": 452,
+    "dual_llm_unanimous": 286,
+    "dual_llm_adjudicated": 12
+  },
+  "val_test_dual_llm": {
+    "total": 298,
+    "unanimous": 286,
+    "adjudicated": 12,
+    "unanimous_rate": 0.9597
+  },
+  "splits": {
+    "train": {
+      "companies": [
+        "Bayer AG",
+        "Danone",
+        "Google (Alphabet)",
+        "Lanthanein Resources",
+        "Northern Oil and Gas",
+        "RWE AG",
+        "Whitehaven Coal",
+        "Woodside Energy"
+      ],
+      "n_companies": 8,
+      "n_sectors": 6,
+      "total": 452,
+      "positives": 131,
+      "negatives": 321,
+      "positive_rate": 0.2898
+    },
+    "val": {
+      "companies": [
+        "Phillips 66",
+        "Triple Flag Precious Metals"
+      ],
+      "n_companies": 2,
+      "n_sectors": 2,
+      "total": 118,
+      "positives": 49,
+      "negatives": 69,
+      "positive_rate": 0.4153
+    },
+    "test": {
+      "companies": [
+        "Shell plc",
+        "Sims Limited"
+      ],
+      "n_companies": 2,
+      "n_sectors": 2,
+      "total": 180,
+      "positives": 43,
+      "negatives": 137,
+      "positive_rate": 0.2389
+    }
+  },
+  "per_company": [
+    {
+      "split": "test",
+      "company": "Shell plc",
+      "sector": "Energy",
+      "stratum": "unbiased_random",
+      "total": 90,
+      "positives": 30,
+      "positive_rate": 0.3333
+    },
+    {
+      "split": "test",
+      "company": "Sims Limited",
+      "sector": "Industrials",
+      "stratum": "unbiased_random",
+      "total": 90,
+      "positives": 13,
+      "positive_rate": 0.1444
+    },
+    {
+      "split": "train",
+      "company": "Bayer AG",
+      "sector": "Healthcare",
+      "stratum": "hybrid",
+      "total": 59,
+      "positives": 14,
+      "positive_rate": 0.2373
+    },
+    {
+      "split": "train",
+      "company": "Danone",
+      "sector": "Consumer Staples",
+      "stratum": "hybrid",
+      "total": 59,
+      "positives": 15,
+      "positive_rate": 0.2542
+    },
+    {
+      "split": "train",
+      "company": "Google (Alphabet)",
+      "sector": "Technology",
+      "stratum": "hybrid",
+      "total": 59,
+      "positives": 38,
+      "positive_rate": 0.6441
+    },
+    {
+      "split": "train",
+      "company": "Lanthanein Resources",
+      "sector": "Materials",
+      "stratum": "hybrid",
+      "total": 39,
+      "positives": 3,
+      "positive_rate": 0.0769
+    },
+    {
+      "split": "train",
+      "company": "Northern Oil and Gas",
+      "sector": "Energy",
+      "stratum": "hybrid",
+      "total": 59,
+      "positives": 12,
+      "positive_rate": 0.2034
+    },
+    {
+      "split": "train",
+      "company": "RWE AG",
+      "sector": "Utilities",
+      "stratum": "hybrid",
+      "total": 59,
+      "positives": 1,
+      "positive_rate": 0.0169
+    },
+    {
+      "split": "train",
+      "company": "Whitehaven Coal",
+      "sector": "Energy",
+      "stratum": "hybrid",
+      "total": 59,
+      "positives": 23,
+      "positive_rate": 0.3898
+    },
+    {
+      "split": "train",
+      "company": "Woodside Energy",
+      "sector": "Energy",
+      "stratum": "hybrid",
+      "total": 59,
+      "positives": 25,
+      "positive_rate": 0.4237
+    },
+    {
+      "split": "val",
+      "company": "Phillips 66",
+      "sector": "Energy",
+      "stratum": "hybrid",
+      "total": 59,
+      "positives": 25,
+      "positive_rate": 0.4237
+    },
+    {
+      "split": "val",
+      "company": "Triple Flag Precious Metals",
+      "sector": "Materials",
+      "stratum": "hybrid",
+      "total": 59,
+      "positives": 24,
+      "positive_rate": 0.4068
+    }
+  ]
+}

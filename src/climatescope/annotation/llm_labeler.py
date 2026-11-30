@@ -572,6 +572,12 @@ def parse_args() -> argparse.Namespace:
         help="Override output labels CSV (default: silver_train_labels_csv from config).",
     )
     parser.add_argument("--model", type=str, default=None, help="Override LLM model ID.")
+    parser.add_argument(
+        "--reasoning-effort",
+        type=str,
+        default=None,
+        help="Override reasoning_effort (use 'none' to omit parameter for non-reasoning models).",
+    )
     parser.add_argument("--batch-size", type=int, default=None, help="Override micro-batch size.")
     parser.add_argument(
         "--limit",
@@ -592,12 +598,19 @@ def main() -> None:
     args = parse_args()
     cfg = load_config(args.config)
     base_llm = LLMLabelerConfig.from_dict(cfg)
+    if args.reasoning_effort is None:
+        reasoning_effort = base_llm.reasoning_effort
+    elif args.reasoning_effort.strip().lower() in ("", "none", "null", "off"):
+        reasoning_effort = None
+    else:
+        reasoning_effort = args.reasoning_effort.strip()
+
     llm_cfg = LLMLabelerConfig(
         provider=base_llm.provider,
         base_url=base_llm.base_url,
         api_key_env=base_llm.api_key_env,
         model=args.model or base_llm.model,
-        reasoning_effort=base_llm.reasoning_effort,
+        reasoning_effort=reasoning_effort,
         temperature=base_llm.temperature,
         batch_size=args.batch_size if args.batch_size is not None else base_llm.batch_size,
         max_tokens=base_llm.max_tokens,

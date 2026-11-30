@@ -1,0 +1,26 @@
+{
+  "pool_csv": "gold_val_test_pool.csv",
+  "out_csv": "val_test_qwen27b_labels.csv",
+  "provider": "groq",
+  "model": "qwen/qwen3.8-27b",
+  "reasoning_effort": null,
+  "pool_total": 298,
+  "labeled_total": 298,
+  "remaining": 0,
+  "label_1": 94,
+  "label_0": 204,
+  "positive_rate": 0.3154,
+  "confidence_counts": {
+    "high": 279,
+    "medium": 19,
+    "low": 0
+  },
+  "api_requests_this_run": 38,
+  "single_item_fallbacks_this_run": 0,
+  "usage_this_run": {
+    "prompt_tokens": 57042,
+    "completion_tokens": 19505,
+    "total_tokens": 76547
+  },
+  "elapsed_seconds_this_run": 1122.7
+}

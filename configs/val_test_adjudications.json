@@ -1,0 +1,54 @@
+{
+  "description": "Guideline-based adjudication of the 12/298 Val+Test paragraphs where openai/gpt-oss-120b and qwen/qwen3.8-27b disagreed (inter-LLM Cohen's kappa = 0.9057, 286/298 unanimous).",
+  "guideline_version": "1.0",
+  "adjudications": {
+    "phillips_66_2023_P_00006": {
+      "label": 0,
+      "rule": "Section 4.2 / 6.2: General corporate/midstream strategy with only a 3-word passing mention of lower-carbon opportunities."
+    },
+    "phillips_66_2023_P_00042": {
+      "label": 0,
+      "rule": "Section 6.1: Cost-driven refinery energy efficiency and LEED building without explicit GHG/climate framing."
+    },
+    "phillips_66_2023_P_00062": {
+      "label": 1,
+      "rule": "Section 3.3: Explicit biodiesel and renewable diesel blending and distribution (renewable fuels / energy transition)."
+    },
+    "phillips_66_2023_P_00247": {
+      "label": 0,
+      "rule": "Section 4.2: Generic JV ESG governance training without substantive climate disclosure."
+    },
+    "phillips_66_2023_P_00294": {
+      "label": 1,
+      "rule": "Section 3.5: Trade association membership alignment policy explicitly citing climate change (climate lobbying governance)."
+    },
+    "shell_2022_P_00013": {
+      "label": 1,
+      "rule": "Section 3.4 / 3.5: Explicitly links nature loss and climate change and references UN climate conference COP27."
+    },
+    "shell_2022_P_00148": {
+      "label": 0,
+      "rule": "Section 6.1: Operational chemical steam cracker energy intensity metric (GJ/tonne) with no GHG/climate framing."
+    },
+    "shell_2022_P_00190": {
+      "label": 1,
+      "rule": "Section 3.3: Substantive biofuels blending volumes (9.5B litres) and Raizen JV (renewable fuels / energy transition)."
+    },
+    "triple_flag_precious_metals_2022_P_00007": {
+      "label": 0,
+      "rule": "Section 4.2: Generic financial-partner boilerplate with only a brief mention of ESG and transition support."
+    },
+    "triple_flag_precious_metals_2022_P_00057": {
+      "label": 1,
+      "rule": "Section 3.4: Physical climate risk scenario assessment evaluating asset flood exposure under a pessimistic warming scenario."
+    },
+    "triple_flag_precious_metals_2022_P_00058": {
+      "label": 1,
+      "rule": "Section 3.4 / 3.5: Explicit TCFD guidance assessment connecting climate-related physical risks to financial outcomes."
+    },
+    "triple_flag_precious_metals_2022_P_00077": {
+      "label": 0,
+      "rule": "Section 6.2: Bare semicolon-separated material topic list without substantive climate disclosure."
+    }
+  }
+}
