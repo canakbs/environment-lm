@@ -1,6 +1,6 @@
 # ClimateScope — Session Handoff & Continuation Guide
 
-> **Purpose:** Complete context transfer from Sessions 1–2 (Phases 0–7 complete) to **Session 3 (Phase 8 onward: Kaggle T4 x2 Mini-DAPT + Transformer Fine-Tuning)**. Read this file together with `AGENTS.md` and `PROJECT_GOALS.md` before taking action.
+> **Purpose:** Complete context transfer from Sessions 1–2 (Phases 0–7 complete + Phase 8 code & local export complete on `main`, `48/48` tests passing) to **Session 3 (Kaggle Private Dataset setup, Kaggle T4 x2 smoke test, and Phase 9 Mini-DAPT + Fine-Tuning runs)**. Read this file together with `AGENTS.md` and `PROJECT_GOALS.md` before taking action.
 
 ---
 
@@ -36,7 +36,7 @@
 
 ---
 
-## 2. Work Completed in Sessions 1–2 (Phases 0–7 — All Verified, `43/43` Tests Passing)
+## 2. Work Completed in Sessions 1–2 (Phases 0–8 Code — All Verified on `main`, `48/48` Tests Passing)
 
 ### Phases 0–3 (Session 1 — Commits `1284600`, `6291be5`, `73141ef`)
 - **Phase 0:** Repo skeleton, `pyproject.toml`, `requirements.txt`, `.gitignore`, YAML configs, `utils/{config,seed,logging}.py`, smoke tests.
@@ -78,41 +78,39 @@
   1. **E1 (TF-IDF)** misses `30.6%` of climate disclosures (`recall=0.6939`) and tries to memorize train company tokens (`woodside`, `narrabri`, `rwe`) — empirically validating our company-based split!
   2. **E2 (Zero-Shot ClimateBERT)** achieves `0.9572` F1 on its own external human test set (confirming zero pipeline bugs) but collapses to `0.6007` F1 (`45/69` false positives!) on full corporate ESG reports due to its ~80% positive prior / broad-ESG drift — proving why domain-specific fine-tuning for Stage 1 is essential.
 
+### Phase 8 — Kaggle T4 x2 Training & Mini-DAPT Infrastructure (`Code & Local Export Done`, Commit `b67edec` merged to `main`)
+- Implemented and verified (`48/48` pytest passing; `+5` new tests in `tests/test_training.py`):
+  - `src/climatescope/training/export_dapt_corpus.py`: already executed locally -> generated **`data/processed/train_unlabeled_dapt.parquet`** (gitignored, strictly `3,292` `body` paragraphs / `195,648` words across the 8 Train companies only; Val/Test leakage hard-rejected).
+  - `src/climatescope/training/train_dapt_mlm.py`: FP32 Masked Language Modeling (MLM) Mini-DAPT on `distilroberta-base`, dynamic padding, epoch checkpoints + `--resume_from_checkpoint`, train/eval perplexity logging.
+  - `src/climatescope/training/train_transformer.py` & `_transformer_utils.py`: device-agnostic (`cuda`/`cpu`) FP32 classifier fine-tuning for `E3`, `E4`, `E5a`, `E5b`, dynamic padding, batch `8 x grad_accum 4`, early stopping on val Macro F1, epoch resume, strict sacred test exclusion, standardized `reports/runs/<experiment>/<seed>/val_metrics.json` output, and `benchmark_results.csv` upsert.
+  - `configs/dapt_distilroberta.yaml`, `scripts/check_gpu.py`, `scripts/smoke_test.sh`, `scripts/run_experiments.sh` (`dapt | models | all`, parallel single-GPU `CUDA_VISIBLE_DEVICES=0/1`), thin `notebooks/kaggle_runner.ipynb` (pinned commit SHA, copies private dataset from `/kaggle/input/climatescope-data`, archives `reports/runs/` + `artifacts/**/best_model` to `/kaggle/working/climatescope_phase8_outputs.zip`).
+- **All 3 private files are already generated locally and ready for Kaggle Private Dataset upload:**
+  1. `data/annotations/labels.csv` (`750` rows)
+  2. `data/splits/splits.json` (`8/2/2` split)
+  3. `data/processed/train_unlabeled_dapt.parquet` (`3,292` train-only `body` paragraphs)
+
 ---
 
-## 3. Exact Next Steps (Session 3: Phase 8 -> Phase 13)
+## 3. Exact Next Steps (Session 3: Kaggle Setup -> Phase 9 -> Phase 13)
 
-### Phase 8 — Kaggle GPU T4 x2 Training & Mini-DAPT Setup (CODE READY; HUMAN GATE PENDING)
-
-The Phase 8 repository deliverables are implemented: `export_dapt_corpus.py` exports only train-company `body` paragraphs and enforces the expected `3,292` paragraph / `195,648` word counts; both trainers are FP32, dynamically padded, device-agnostic, checkpointed each epoch, and resumable. `train_transformer.py` loads only the train/validation IDs, selects checkpoints by validation Macro F1, and never evaluates the sacred test split. The Kaggle notebook is a thin runner pinned to an explicit commit SHA. Unit tests cover leakage guards, dynamic padding/CPU training, and checkpoint-state restoration.
-
-**Remaining human setup before Phase 9:** run the corpus exporter after making the private local Phase 3/5 files available; upload the resulting parquet plus `labels.csv` and `splits.json` as a private Kaggle Dataset; configure GPU T4 x2, Internet, and the `HF_TOKEN` secret; set the verified commit SHA in the notebook; then run the notebook smoke test and inspect its output. No GPU training results exist yet.
-1. **Export Train-Only Unlabeled DAPT Corpus (Leakage-Free!):**
-   - Helper script or step exporting strictly the **`3,292` `body` paragraphs (`195,648` words)** from the **8 Train companies** (`data/processed/train_unlabeled_dapt.parquet`, gitignored) — physically excluding Val & Test companies so unsupervised MLM has zero data leakage.
-2. **Configs:**
-   - Add **`configs/dapt_distilroberta.yaml`**:
-     - MLM Mini-DAPT settings (`base_model: distilroberta-base`, `mlm_probability: 0.15`, `max_length: 512`, `epochs: 5–10`, `lr: 5e-5`, `batch_size: 8`, `grad_accum: 4`, `fp16: false`, 90/10 train-internal MLM validation split for perplexity logging).
-     - Fine-tuning settings for **E5a** (`distilroberta-base`, no DAPT control) & **E5b** (`distilroberta-base` initialized from our Mini-DAPT checkpoint).
-3. **Training Modules (Device-Agnostic `cuda`/`cpu`, FP32 Default, Dynamic Padding, Epoch Checkpoints + `--resume_from_checkpoint`):**
-   - **`src/climatescope/training/train_dapt_mlm.py`**: Runs MLM Mini-DAPT on `distilroberta-base`, logs initial vs final MLM perplexity (`reports/runs/E5_dapt_mlm/seed_42/mlm_metrics.json`), and saves adapted model/tokenizer to `artifacts/E5_dapt_mlm/seed_42/best_model/`.
-   - **`src/climatescope/training/train_transformer.py`**: Unified classifier trainer for **E3** (`ClimateBERT-F`), **E4** (`DeBERTa-v3-base`), **E5a** (`distilroberta-base` control), **E5b** (`distilroberta-base` + Own Mini-DAPT), and optional **E6** (`ModernBERT-base`). Early stopping on `val` Macro F1, saves best checkpoint + trainer state every epoch, evaluates on `val` (plus optional `--eval-external` on `climatebert/climate_detection` test — NEVER touches sacred test split during training!), logs `reports/runs/<experiment>/<seed>/val_metrics.json` + upserts `reports/benchmark_results.csv`.
-4. **Kaggle Execution Helpers & Thin Notebook:**
-   - **`scripts/check_gpu.py`**: prints `torch.cuda.is_available()`, GPU count/names, VRAM, `torch.__version__`, `transformers.__version__`.
-   - **`scripts/smoke_test.sh`**: runs a fast 20–30 sample smoke test of both `train_dapt_mlm.py` (1 short step) and `train_transformer.py` (1 short epoch/step) — must pass before full training!
-   - **`scripts/run_experiments.sh`**: orchestrates Mini-DAPT + parallel single-GPU (`CUDA_VISIBLE_DEVICES=0` & `=1`) training runs cleanly (no DDP).
-   - **`notebooks/kaggle_runner.ipynb`**: thin runner ONLY (no training logic): `git clone` + pinned commit checkout, `pip install -e .`, link private Kaggle Dataset (`/kaggle/input/climatescope-data/{labels.csv,splits.json,train_unlabeled_dapt.parquet}`), run `check_gpu.py`, run `smoke_test.sh`, run `run_experiments.sh`, zip/persist `reports/runs/` and best model checkpoints in `/kaggle/working/`.
-5. **Unit Tests:** `tests/test_training.py` (tiny CPU smoke test / collator / checkpoint resume / DAPT zero-Val/Test-leakage check).
-6. **Human One-Time Kaggle Gate (Stop & Guide User):**
-   - Phone-verified Kaggle account -> create Private Kaggle Dataset containing `labels.csv`, `splits.json`, `train_unlabeled_dapt.parquet` -> Kaggle Notebook with `Accelerator = GPU T4 x2`, `Internet = On`, `HF_TOKEN` secret -> run `kaggle_runner.ipynb`!
+### Immediate First Action in Session 3 — Complete Phase 8 Kaggle Human Gate
+1. **Guide the user step-by-step through the one-time Kaggle setup:**
+   - Create a **Private Kaggle Dataset** named `climatescope-data` containing the 3 local files above (`labels.csv`, `splits.json`, `train_unlabeled_dapt.parquet`).
+   - Create/import `notebooks/kaggle_runner.ipynb` on Kaggle with:
+     - `Accelerator = GPU T4 x2`
+     - `Internet = On`
+     - Kaggle Secret: `HF_TOKEN` (optional `WANDB_API_KEY`)
+     - Environment variable: `CLIMATESCOPE_COMMIT=<latest pushed main SHA>` (or edit `COMMIT_SHA` directly in Cell 1).
+   - *(Note to check during Kaggle run: if `microsoft/deberta-v3-base` requires `sentencepiece` or `protobuf` on Kaggle, add them cleanly; and verify `pip install -e .[ml,data]` does not downgrade/break Kaggle's CUDA PyTorch — if needed switch to `pip install -e . --no-deps` + missing packages only.)*
+2. **Run `scripts/check_gpu.py` & `scripts/smoke_test.sh` on Kaggle T4 x2** and verify 1-step MLM + classifier smoke tests pass before launching full training.
 
 ### Phase 9 — Mini-DAPT & Fine-Tuning Runs on Kaggle T4 x2
 - Order of execution:
-  1. `smoke_test.sh` (verify GPU, VRAM, runtime).
-  2. **Mini-DAPT (`train_dapt_mlm.py`)** on `distilroberta-base` (`3,292` train-only paragraphs) -> verify MLM perplexity drop.
-  3. Single-seed (`seed=42`) runs of **E3** (`ClimateBERT-F`), **E4** (`DeBERTa-v3-base`), **E5a** (`distilroberta-base` no-DAPT), **E5b** (`distilroberta-base` + Own Mini-DAPT) — running 2 models in parallel across `CUDA_VISIBLE_DEVICES=0` and `=1`.
-  4. Validation LR sweep (`1e-5, 2e-5, 3e-5`) on top architecture(s).
-  5. **3 seeds (`42, 123, 2025`)** for the best model(s) (`mean +/- std`) + optional `max_length=256 vs 512` ablation.
-- Export `reports/runs/<experiment>/<seed>/val_metrics.json` back to git (never commit checkpoints!).
+  1. **Mini-DAPT (`bash scripts/run_experiments.sh dapt`)** on `distilroberta-base` (`3,292` train-only paragraphs, 8 epochs) -> verify MLM perplexity drop and save `artifacts/E5_dapt_mlm/seed_42/best_model`.
+  2. **Single-seed (`seed=42`) matrix (`bash scripts/run_experiments.sh models`)**: runs `E3` (`ClimateBERT-F`) + `E4` (`DeBERTa-v3-base`) in parallel across `CUDA_VISIBLE_DEVICES=0/1`, then `E5a` (`distilroberta-base` no-DAPT) + `E5b` (`distilroberta-base` + Own Mini-DAPT) in parallel.
+  3. **Validation LR sweep (`1e-5, 2e-5, 3e-5`)** on top model(s).
+  4. **3 seeds (`42, 123, 2025`)** for the best model(s) (`mean +/- std`) + optional `max_length=256 vs 512` ablation.
+  5. Download `climatescope_phase8_outputs.zip` from `/kaggle/working/`, unpack `reports/runs/` into the local repo (commit ONLY metrics/logs + updated `reports/benchmark_results.csv`; keep `artifacts/**/best_model` strictly gitignored locally for Phase 10 evaluation!).
 
 ### Phase 10 — Final Single-Shot Test Evaluation & Error Analysis
 - `evaluation/benchmark.py`: evaluate **E1, E2, E3, E4, E5a, E5b** **ONCE** on our sacred 180-paragraph unbiased test set (`Shell plc` + `Sims Limited`) + external human `climatebert/climate_detection` test (`n=400`) -> `reports/benchmark_results.csv` with Macro F1, positive Recall, Precision, Accuracy, PR-AUC, Confusion Matrix, **bootstrap 95% CI**, and per-company/per-sector breakdown.
@@ -131,6 +129,6 @@ The Phase 8 repository deliverables are implemented: `export_dapt_corpus.py` exp
 
 ```text
 Bu repo ClimateScope projesi. Önce HANDOFF.md, AGENTS.md ve PROJECT_GOALS.md dosyalarını oku.
-Faz 0–7 tamamlandı (43/43 pytest geçiyor; 750 paragraflık dual-LLM consensus etiketleri, leakage-free 8/2/2 splits.json ve E1/E2 CPU baseline'ları hazır).
-Şimdi Faz 8 (Kaggle GPU T4 x2 kurulumu: train-only 3,292 paragraflık distilroberta-base Mini-DAPT MLM scripti train_dapt_mlm.py, train_transformer.py, configs/dapt_distilroberta.yaml, scripts/check_gpu.py, smoke_test.sh, run_experiments.sh, ince notebooks/kaggle_runner.ipynb ve testleri) ile devam edelim.
+Faz 0–7 tamamlandı ve Faz 8'in tüm eğitim/Mini-DAPT kodları + train_unlabeled_dapt.parquet (3,292 train-only paragraf) main dalında hazır (48/48 pytest geçiyor), ancak henüz Kaggle'a geçmedik.
+Şimdi adım adım Kaggle Private Dataset (`labels.csv`, `splits.json`, `train_unlabeled_dapt.parquet`) kurulumu, Kaggle Notebook (GPU T4 x2 + HF_TOKEN + pinned commit) smoke testi ve Faz 9 (distilroberta-base Mini-DAPT + E3/E4/E5a/E5b fine-tuning) koşuları ile devam edelim.
 ```
