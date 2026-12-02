@@ -177,7 +177,10 @@ Phase 9 code & Kaggle runner upgrades are now complete (`53/53` pytest passing):
   - **Error Analysis (`10/180` = `5.56%` on winning `E3@256 seed_42`):** `6` FNs (all Shell implicit clean-energy/transition mentions without explicit GHG terms; `0` truncation errors) and `4` FPs (`2` US/IL EPA metal shredder local emissions controls + `2` circular-economy plastic/ASR recycling).
   - **Local Winning Checkpoint Ready (gitignored):** `artifacts/E3_climatebert_f/lr_3e-5_maxlen_256/seed_42/best_model/` (`317.4 MB`).
   - **Programmatic Report:** `reports/evaluation_report.md` (zero hard-coded numbers, GPU + CPU latency + sacred test + external human test + error analysis).
-- **Next Phase:** **Phase 11** — Stage 1 CLI inference (`python -m climatescope.inference.predict --pdf <path> --model <path> --out output/`) outputting `climate_analysis.json` and `climate_paragraphs.csv` (plus optional FastAPI).
+- **Next Phases (Updated for HF Spaces Demo):**
+  - **Phase 11:** Reusable Stage 1 inference engine & CLI (`src/climatescope/inference/predict.py`, supporting local checkpoint dir or HF Model Hub ID) -> `climate_analysis.json`, `climate_paragraphs.csv`, and positive page numbers for Stage 2.
+  - **Phase 12:** Stage 2 Hybrid LLM API layer (`table_extractor.py` on climate-positive pages only + `structured_extraction.py` via Groq OpenAI-compatible API, Pydantic validation, evidence verification, executive summary, token-reduction stats, 20–30 item manual audit).
+  - **Phase 13:** Thin Streamlit `app.py` deployed on **Hugging Face Spaces (Streamlit SDK, 16 GB RAM CPU Basic, `GROQ_API_KEY` secret)** backed by winning `E3@256` on Hugging Face Model Hub, plus `Dockerfile`, `README.md`, `docs/data_card.md`, `docs/model_card.md`.
 
 ## 5. Suggested Prompt to Start Session 3
 

@@ -1,1 +1,1 @@
-"""Stage 1 PDF-to-climate-paragraph CLI inference and optional API."""
+"""Stage 1 inference package for ClimateScope."""
