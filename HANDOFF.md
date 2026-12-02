@@ -165,7 +165,19 @@ Phase 9 code & Kaggle runner upgrades are now complete (`53/53` pytest passing):
   3. **`E5a` (`distilroberta-base` No-DAPT, `lr=3e-5`, `max_len=512`):** `Macro F1 = 0.9045 ± 0.0010`, `Recall = 0.9116 ± 0.0425`, `PR-AUC = 0.9562 ± 0.0035`
   4. **`E5b` (`distilroberta-base` + Own Mini-DAPT, `lr=3e-5`, `max_len=512`):** `Macro F1 = 0.9020 ± 0.0101`, `Recall = 0.9184 ± 0.0204`, **`PR-AUC = 0.9611 ± 0.0081`**
   5. **`E4` (`DeBERTa-v3-base`, `lr=2e-5`, `max_len=512`):** `Macro F1 = 0.8811 ± 0.0051`, `Recall = 0.8708 ± 0.0118`, `PR-AUC = 0.8735 ± 0.0659`
-- **Next Phase:** **Phase 10** — final single-shot test evaluation (`Shell plc` + `Sims Limited`, `n=180` unbiased random) + external `climatebert/climate_detection` test (`n=400`), latency/throughput benchmark, and manual error analysis.
+- **Phase 10 COMPLETE (2026-12-02, single-shot sacred test evaluated ONCE, `57/57` pytest passing):**
+  - **Sacred Test Leaderboard (`Shell plc` + `Sims Limited`, `n=180` unbiased random, fixed threshold `0.50`):**
+    1. **`E3` (`ClimateBERT-F`, `lr=3e-5`, `max_len=256`, 3 seeds):** **`Macro F1 = 0.9275 ± 0.0045`**, `Recall = 0.8682 ± 0.0134`, `Precision = 0.9107 ± 0.0124`, **`PR-AUC = 0.9633 ± 0.0014`**, **`77.6 ± 0.4%` Stage 1 word reduction** (`237.19 para/s` on T4 GPU / `12.72 para/s` on local CPU).
+    2. **`E3` (`ClimateBERT-F`, `lr=3e-5`, `max_len=512`, seed 42):** `Macro F1 = 0.9236 [0.8711, 0.9643]`, `PR-AUC = 0.9599` (confirms `max_len=256` wins on both val and test).
+    3. **`E5b` (`distilroberta-base` + Own Mini-DAPT, `lr=3e-5`, seed 42):** `Macro F1 = 0.9018 [0.8441, 0.9509]`, `PR-AUC = 0.9520` (beats No-DAPT `E5a`).
+    4. **`E5a` (`distilroberta-base` No-DAPT, `lr=3e-5`, seed 42):** `Macro F1 = 0.8946 [0.8333, 0.9461]`, `PR-AUC = 0.9471`.
+    5. **`E4` (`DeBERTa-v3-base`, `lr=2e-5`, seed 42):** `Macro F1 = 0.8704 [0.8074, 0.9214]`, `PR-AUC = 0.9040` (`88.41 para/s` on T4 GPU).
+    6. **`E1` (`TF-IDF + LogReg`, seed 42):** `Macro F1 = 0.8438`, `Recall = 0.6279` (`16` FN), `23,297 para/s` CPU.
+    7. **`E2` (`Zero-Shot ClimateBERT`, seed 42):** `Macro F1 = 0.6242`, `Precision = 0.3945` (`66` FP).
+  - **Error Analysis (`10/180` = `5.56%` on winning `E3@256 seed_42`):** `6` FNs (all Shell implicit clean-energy/transition mentions without explicit GHG terms; `0` truncation errors) and `4` FPs (`2` US/IL EPA metal shredder local emissions controls + `2` circular-economy plastic/ASR recycling).
+  - **Local Winning Checkpoint Ready (gitignored):** `artifacts/E3_climatebert_f/lr_3e-5_maxlen_256/seed_42/best_model/` (`317.4 MB`).
+  - **Programmatic Report:** `reports/evaluation_report.md` (zero hard-coded numbers, GPU + CPU latency + sacred test + external human test + error analysis).
+- **Next Phase:** **Phase 11** — Stage 1 CLI inference (`python -m climatescope.inference.predict --pdf <path> --model <path> --out output/`) outputting `climate_analysis.json` and `climate_paragraphs.csv` (plus optional FastAPI).
 
 ## 5. Suggested Prompt to Start Session 3
 

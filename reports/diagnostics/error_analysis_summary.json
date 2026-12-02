@@ -1,0 +1,304 @@
+{
+  "generated_at_utc": "2026-12-02T14:41:14Z",
+  "primary_model": {
+    "model_label": "E3_climatebert_f__lr_3e-5_maxlen_256_seed_42",
+    "n_samples": 180,
+    "metrics": {
+      "n_samples": 180,
+      "n_positives": 43,
+      "n_pred_positives": 41,
+      "accuracy": 0.9444,
+      "precision": 0.9024,
+      "recall": 0.8605,
+      "f1_pos": 0.881,
+      "macro_f1": 0.9224,
+      "pr_auc": 0.9649,
+      "roc_auc": 0.9885,
+      "confusion_matrix": {
+        "tn": 133,
+        "fp": 4,
+        "fn": 6,
+        "tp": 37
+      }
+    },
+    "n_fp": 4,
+    "n_fn": 6,
+    "n_total_errors": 10,
+    "error_rate_pct": 5.56,
+    "fp_categories": {
+      "general_env_non_climate": 2,
+      "borderline_climate_keyword": 2
+    },
+    "fn_categories": {
+      "implicit_climate_cue": 6
+    },
+    "calibration": {
+      "tp": {
+        "count": 37,
+        "mean_prob": 0.9683,
+        "median_prob": 0.9944
+      },
+      "tn": {
+        "count": 133,
+        "mean_prob": 0.012,
+        "median_prob": 0.002
+      },
+      "fp": {
+        "count": 4,
+        "mean_prob": 0.8949,
+        "median_prob": 0.9586
+      },
+      "fn": {
+        "count": 6,
+        "mean_prob": 0.1971,
+        "median_prob": 0.1958
+      },
+      "high_confidence_errors": {
+        "fp_prob_ge_0_80": 3,
+        "fn_prob_le_0_20": 3
+      }
+    },
+    "per_company_errors": {
+      "Shell plc": {
+        "n_samples": 90,
+        "n_positives": 30,
+        "fp": 1,
+        "fn": 6,
+        "total_errors": 7,
+        "error_rate_pct": 7.78
+      },
+      "Sims Limited": {
+        "n_samples": 90,
+        "n_positives": 13,
+        "fp": 3,
+        "fn": 0,
+        "total_errors": 3,
+        "error_rate_pct": 3.33
+      }
+    },
+    "per_sector_errors": {
+      "Energy": {
+        "n_samples": 90,
+        "n_positives": 30,
+        "fp": 1,
+        "fn": 6,
+        "total_errors": 7,
+        "error_rate_pct": 7.78
+      },
+      "Industrials": {
+        "n_samples": 90,
+        "n_positives": 13,
+        "fp": 3,
+        "fn": 0,
+        "total_errors": 3,
+        "error_rate_pct": 3.33
+      }
+    },
+    "error_cases_anonymized": [
+      {
+        "paragraph_id": "shell_2022_P_00195",
+        "company": "Shell plc",
+        "sector": "Energy",
+        "page": 36,
+        "word_count": 44,
+        "true_label": 1,
+        "pred_label": 0,
+        "prob_climate": 0.4735,
+        "error_type": "FN",
+        "error_category": "implicit_climate_cue"
+      },
+      {
+        "paragraph_id": "shell_2022_P_00149",
+        "company": "Shell plc",
+        "sector": "Energy",
+        "page": 29,
+        "word_count": 33,
+        "true_label": 1,
+        "pred_label": 0,
+        "prob_climate": 0.2786,
+        "error_type": "FN",
+        "error_category": "implicit_climate_cue"
+      },
+      {
+        "paragraph_id": "shell_2022_P_00280",
+        "company": "Shell plc",
+        "sector": "Energy",
+        "page": 50,
+        "word_count": 52,
+        "true_label": 1,
+        "pred_label": 0,
+        "prob_climate": 0.2485,
+        "error_type": "FN",
+        "error_category": "implicit_climate_cue"
+      },
+      {
+        "paragraph_id": "shell_2022_P_00200",
+        "company": "Shell plc",
+        "sector": "Energy",
+        "page": 37,
+        "word_count": 90,
+        "true_label": 1,
+        "pred_label": 0,
+        "prob_climate": 0.143,
+        "error_type": "FN",
+        "error_category": "implicit_climate_cue"
+      },
+      {
+        "paragraph_id": "shell_2022_P_00181",
+        "company": "Shell plc",
+        "sector": "Energy",
+        "page": 34,
+        "word_count": 36,
+        "true_label": 1,
+        "pred_label": 0,
+        "prob_climate": 0.0245,
+        "error_type": "FN",
+        "error_category": "implicit_climate_cue"
+      },
+      {
+        "paragraph_id": "shell_2022_P_00190",
+        "company": "Shell plc",
+        "sector": "Energy",
+        "page": 36,
+        "word_count": 59,
+        "true_label": 1,
+        "pred_label": 0,
+        "prob_climate": 0.0144,
+        "error_type": "FN",
+        "error_category": "implicit_climate_cue"
+      },
+      {
+        "paragraph_id": "sims_limited_2023_P_00087",
+        "company": "Sims Limited",
+        "sector": "Industrials",
+        "page": 15,
+        "word_count": 56,
+        "true_label": 0,
+        "pred_label": 1,
+        "prob_climate": 0.9908,
+        "error_type": "FP",
+        "error_category": "general_env_non_climate"
+      },
+      {
+        "paragraph_id": "sims_limited_2023_P_00075",
+        "company": "Sims Limited",
+        "sector": "Industrials",
+        "page": 14,
+        "word_count": 97,
+        "true_label": 0,
+        "pred_label": 1,
+        "prob_climate": 0.9666,
+        "error_type": "FP",
+        "error_category": "borderline_climate_keyword"
+      },
+      {
+        "paragraph_id": "sims_limited_2023_P_00079",
+        "company": "Sims Limited",
+        "sector": "Industrials",
+        "page": 15,
+        "word_count": 58,
+        "true_label": 0,
+        "pred_label": 1,
+        "prob_climate": 0.9507,
+        "error_type": "FP",
+        "error_category": "borderline_climate_keyword"
+      },
+      {
+        "paragraph_id": "shell_2022_P_00015",
+        "company": "Shell plc",
+        "sector": "Energy",
+        "page": 5,
+        "word_count": 43,
+        "true_label": 0,
+        "pred_label": 1,
+        "prob_climate": 0.6717,
+        "error_type": "FP",
+        "error_category": "general_env_non_climate"
+      }
+    ]
+  },
+  "cross_model_comparison": [
+    {
+      "model_label": "E3_climatebert_f__lr_3e-5_maxlen_256_seed_123",
+      "macro_f1": 0.9307,
+      "recall": 0.8837,
+      "precision": 0.9048,
+      "n_fp": 4,
+      "n_fn": 5,
+      "n_total_errors": 9
+    },
+    {
+      "model_label": "E3_climatebert_f__lr_3e-5_maxlen_256_seed_2025",
+      "macro_f1": 0.9295,
+      "recall": 0.8605,
+      "precision": 0.925,
+      "n_fp": 3,
+      "n_fn": 6,
+      "n_total_errors": 9
+    },
+    {
+      "model_label": "E3_climatebert_f__lr_3e-5_seed_42",
+      "macro_f1": 0.9236,
+      "recall": 0.8837,
+      "precision": 0.8837,
+      "n_fp": 5,
+      "n_fn": 5,
+      "n_total_errors": 10
+    },
+    {
+      "model_label": "E3_climatebert_f__lr_3e-5_maxlen_256_seed_42",
+      "macro_f1": 0.9224,
+      "recall": 0.8605,
+      "precision": 0.9024,
+      "n_fp": 4,
+      "n_fn": 6,
+      "n_total_errors": 10
+    },
+    {
+      "model_label": "E5b_distilroberta_own_dapt__lr_3e-5_seed_42",
+      "macro_f1": 0.9018,
+      "recall": 0.7674,
+      "precision": 0.9429,
+      "n_fp": 2,
+      "n_fn": 10,
+      "n_total_errors": 12
+    },
+    {
+      "model_label": "E5a_distilroberta_no_dapt__lr_3e-5_seed_42",
+      "macro_f1": 0.8946,
+      "recall": 0.7674,
+      "precision": 0.9167,
+      "n_fp": 3,
+      "n_fn": 10,
+      "n_total_errors": 13
+    },
+    {
+      "model_label": "E4_deberta_v3_base__lr_2e-5_seed_42",
+      "macro_f1": 0.8704,
+      "recall": 0.8837,
+      "precision": 0.7451,
+      "n_fp": 13,
+      "n_fn": 5,
+      "n_total_errors": 18
+    },
+    {
+      "model_label": "E1_tfidf_logreg_seed_42",
+      "macro_f1": 0.8438,
+      "recall": 0.6279,
+      "precision": 0.931,
+      "n_fp": 2,
+      "n_fn": 16,
+      "n_total_errors": 18
+    },
+    {
+      "model_label": "E2_climatebert_zeroshot_seed_42",
+      "macro_f1": 0.6242,
+      "recall": 1.0,
+      "precision": 0.3945,
+      "n_fp": 66,
+      "n_fn": 0,
+      "n_total_errors": 66
+    }
+  ],
+  "local_full_text_error_cases_csv": "/kaggle/working/environment-lm/artifacts/predictions/E3_climatebert_f__lr_3e-5_maxlen_256_seed_42_error_cases.csv"
+}

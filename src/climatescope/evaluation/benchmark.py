@@ -125,7 +125,8 @@ def predict_proba_sklearn(
     """Run inference using a saved scikit-learn TF-IDF + LogisticRegression pipeline."""
     if not model_path.is_file():
         raise FileNotFoundError(f"Sklearn model artifact not found: {model_path}")
-    pipeline = joblib.load(model_path)
+    loaded = joblib.load(model_path)
+    pipeline = loaded["pipeline"] if isinstance(loaded, dict) and "pipeline" in loaded else loaded
     t0 = time.perf_counter()
     probs = pipeline.predict_proba(texts)[:, 1]
     elapsed_s = max(1e-6, time.perf_counter() - t0)

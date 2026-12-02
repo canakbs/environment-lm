@@ -2,11 +2,11 @@
   "experiment_id": "E1_tfidf_logreg",
   "model_name": "tfidf_logreg",
   "seed": 42,
-  "git_commit": "666efb1",
-  "created_at_utc": "2026-11-30T12:50:50Z",
+  "git_commit": "unknown",
+  "created_at_utc": "2026-12-02T14:30:55Z",
   "n_grid_candidates": 60,
-  "tune_elapsed_seconds": 3.729,
-  "val_throughput_para_per_sec": 20784.5,
+  "tune_elapsed_seconds": 8.389,
+  "val_throughput_para_per_sec": 6894.8,
   "best_params": {
     "ngram_range": [
       1,
@@ -215,55 +215,5 @@
       }
     ]
   },
-  "artifact_path": "artifacts\\E1_tfidf_logreg\\seed_42\\model.joblib",
-  "external_climatebert_test_metrics": {
-    "n_samples": 400,
-    "n_positives": 320,
-    "n_pred_positives": 127,
-    "accuracy": 0.5125,
-    "precision": 0.9921,
-    "recall": 0.3937,
-    "f1_pos": 0.5638,
-    "macro_f1": 0.5057,
-    "pr_auc": 0.9482,
-    "roc_auc": 0.7971,
-    "confusion_matrix": {
-      "tn": 79,
-      "fp": 1,
-      "fn": 194,
-      "tp": 126
-    }
-  },
-  "external_climatebert_test_ci95": {
-    "macro_f1": {
-      "point": 0.5057,
-      "ci_low": 0.4551,
-      "ci_high": 0.5533
-    },
-    "recall": {
-      "point": 0.3937,
-      "ci_low": 0.3396,
-      "ci_high": 0.4458
-    },
-    "precision": {
-      "point": 0.9921,
-      "ci_low": 0.9741,
-      "ci_high": 1.0
-    },
-    "f1_pos": {
-      "point": 0.5638,
-      "ci_low": 0.507,
-      "ci_high": 0.6151
-    },
-    "accuracy": {
-      "point": 0.5125,
-      "ci_low": 0.4625,
-      "ci_high": 0.56
-    },
-    "pr_auc": {
-      "point": 0.9482,
-      "ci_low": 0.9299,
-      "ci_high": 0.9634
-    }
-  }
+  "artifact_path": "artifacts/E1_tfidf_logreg/seed_42/model.joblib"
 }

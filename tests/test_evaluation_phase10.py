@@ -73,7 +73,7 @@ def _build_synthetic_dataset(tmp_path: Path) -> tuple[Path, Path, Path]:
     )
     pipe.fit(train_df["text"].tolist(), train_df["label"].tolist())
     model_path = tmp_path / "model.joblib"
-    joblib.dump(pipe, model_path)
+    joblib.dump({"pipeline": pipe, "seed": 42, "experiment_id": "E1_tfidf_logreg"}, model_path)
     return labels_csv, splits_json, model_path
 
 

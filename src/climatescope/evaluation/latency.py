@@ -74,7 +74,8 @@ def measure_sklearn_latency(
     """Measure CPU inference latency and throughput for a scikit-learn pipeline."""
     if not model_path.is_file():
         raise FileNotFoundError(f"Sklearn model artifact not found: {model_path}")
-    pipeline = joblib.load(model_path)
+    loaded = joblib.load(model_path)
+    pipeline = loaded["pipeline"] if isinstance(loaded, dict) and "pipeline" in loaded else loaded
 
     # Warmup pass
     _ = pipeline.predict_proba(texts[: min(32, len(texts))])

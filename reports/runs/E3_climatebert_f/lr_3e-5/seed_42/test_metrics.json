@@ -1,0 +1,229 @@
+{
+  "experiment_id": "E3_climatebert_f",
+  "benchmark_experiment_id": "E3_climatebert_f__lr_3e-5",
+  "experiment_key": "E3",
+  "run_tag": "lr_3e-5",
+  "model_type": "hf_checkpoint",
+  "model_name": "climatebert/distilroberta-base-climate-f",
+  "seed": 42,
+  "split": "test",
+  "threshold": 0.5,
+  "max_length": 512,
+  "git_commit": "2a5e673",
+  "created_at_utc": "2026-12-02T14:36:17Z",
+  "inference_info": {
+    "backend": "transformers_fp32",
+    "device": "cuda",
+    "model_ref": "/kaggle/working/environment-lm/artifacts/E3_climatebert_f/lr_3e-5/seed_42/best_model",
+    "id2label": {
+      "0": "not_climate",
+      "1": "climate"
+    },
+    "positive_index": 1,
+    "max_length": 512,
+    "batch_size": 16,
+    "elapsed_seconds": 1.0266,
+    "throughput_para_per_sec": 175.33
+  },
+  "test_metrics": {
+    "n_samples": 180,
+    "n_positives": 43,
+    "n_pred_positives": 43,
+    "accuracy": 0.9444,
+    "precision": 0.8837,
+    "recall": 0.8837,
+    "f1_pos": 0.8837,
+    "macro_f1": 0.9236,
+    "pr_auc": 0.9599,
+    "roc_auc": 0.9874,
+    "confusion_matrix": {
+      "tn": 132,
+      "fp": 5,
+      "fn": 5,
+      "tp": 38
+    }
+  },
+  "test_ci95": {
+    "macro_f1": {
+      "point": 0.9236,
+      "ci_low": 0.8711,
+      "ci_high": 0.9643
+    },
+    "recall": {
+      "point": 0.8837,
+      "ci_low": 0.7778,
+      "ci_high": 0.9714
+    },
+    "precision": {
+      "point": 0.8837,
+      "ci_low": 0.7826,
+      "ci_high": 0.9737
+    },
+    "f1_pos": {
+      "point": 0.8837,
+      "ci_low": 0.7999,
+      "ci_high": 0.9474
+    },
+    "accuracy": {
+      "point": 0.9444,
+      "ci_low": 0.9056,
+      "ci_high": 0.9722
+    },
+    "pr_auc": {
+      "point": 0.9599,
+      "ci_low": 0.9133,
+      "ci_high": 0.9898
+    }
+  },
+  "per_company_metrics": {
+    "Shell plc": {
+      "n_samples": 90,
+      "n_positives": 30,
+      "n_pred_positives": 27,
+      "accuracy": 0.9222,
+      "precision": 0.9259,
+      "recall": 0.8333,
+      "f1_pos": 0.8772,
+      "macro_f1": 0.9101,
+      "pr_auc": 0.982,
+      "roc_auc": 0.9906,
+      "confusion_matrix": {
+        "tn": 58,
+        "fp": 2,
+        "fn": 5,
+        "tp": 25
+      }
+    },
+    "Sims Limited": {
+      "n_samples": 90,
+      "n_positives": 13,
+      "n_pred_positives": 16,
+      "accuracy": 0.9667,
+      "precision": 0.8125,
+      "recall": 1.0,
+      "f1_pos": 0.8966,
+      "macro_f1": 0.9383,
+      "pr_auc": 0.9542,
+      "roc_auc": 0.993,
+      "confusion_matrix": {
+        "tn": 74,
+        "fp": 3,
+        "fn": 0,
+        "tp": 13
+      }
+    }
+  },
+  "per_sector_metrics": {
+    "Energy": {
+      "n_samples": 90,
+      "n_positives": 30,
+      "n_pred_positives": 27,
+      "accuracy": 0.9222,
+      "precision": 0.9259,
+      "recall": 0.8333,
+      "f1_pos": 0.8772,
+      "macro_f1": 0.9101,
+      "pr_auc": 0.982,
+      "roc_auc": 0.9906,
+      "confusion_matrix": {
+        "tn": 58,
+        "fp": 2,
+        "fn": 5,
+        "tp": 25
+      }
+    },
+    "Industrials": {
+      "n_samples": 90,
+      "n_positives": 13,
+      "n_pred_positives": 16,
+      "accuracy": 0.9667,
+      "precision": 0.8125,
+      "recall": 1.0,
+      "f1_pos": 0.8966,
+      "macro_f1": 0.9383,
+      "pr_auc": 0.9542,
+      "roc_auc": 0.993,
+      "confusion_matrix": {
+        "tn": 74,
+        "fp": 3,
+        "fn": 0,
+        "tp": 13
+      }
+    }
+  },
+  "stage1_token_reduction": {
+    "n_total_paragraphs": 180,
+    "n_passed_paragraphs": 43,
+    "n_filtered_paragraphs": 137,
+    "paragraph_reduction_pct": 76.11,
+    "total_words": 10094,
+    "passed_words": 2351,
+    "filtered_words": 7743,
+    "word_reduction_pct": 76.71
+  },
+  "predictions_path": "/kaggle/working/environment-lm/artifacts/predictions/E3_climatebert_f__lr_3e-5_seed_42_test_preds.csv",
+  "external_climatebert_test_metrics": {
+    "n_samples": 400,
+    "n_positives": 320,
+    "n_pred_positives": 176,
+    "accuracy": 0.64,
+    "precision": 1.0,
+    "recall": 0.55,
+    "f1_pos": 0.7097,
+    "macro_f1": 0.618,
+    "pr_auc": 0.9597,
+    "roc_auc": 0.8318,
+    "confusion_matrix": {
+      "tn": 80,
+      "fp": 0,
+      "fn": 144,
+      "tp": 176
+    }
+  },
+  "external_climatebert_test_ci95": {
+    "macro_f1": {
+      "point": 0.618,
+      "ci_low": 0.5659,
+      "ci_high": 0.6671
+    },
+    "recall": {
+      "point": 0.55,
+      "ci_low": 0.4925,
+      "ci_high": 0.6103
+    },
+    "precision": {
+      "point": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0
+    },
+    "f1_pos": {
+      "point": 0.7097,
+      "ci_low": 0.66,
+      "ci_high": 0.758
+    },
+    "accuracy": {
+      "point": 0.64,
+      "ci_low": 0.5925,
+      "ci_high": 0.69
+    },
+    "pr_auc": {
+      "point": 0.9597,
+      "ci_low": 0.946,
+      "ci_high": 0.9714
+    }
+  },
+  "external_inference_info": {
+    "backend": "transformers_fp32",
+    "device": "cuda",
+    "model_ref": "/kaggle/working/environment-lm/artifacts/E3_climatebert_f/lr_3e-5/seed_42/best_model",
+    "id2label": {
+      "0": "not_climate",
+      "1": "climate"
+    },
+    "positive_index": 1,
+    "max_length": 512,
+    "batch_size": 16,
+    "elapsed_seconds": 2.969,
+    "throughput_para_per_sec": 134.73
+  }
+}
