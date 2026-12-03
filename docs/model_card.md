@@ -79,7 +79,7 @@ Manual audit of all `10/180` (`5.56%`) sacred test errors (`seed_42`):
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-model_id = "<your-hf-username>/climatescope-climatebert-f-256"
+model_id = "canakbs0/climatescope-climatebert-f-256"
 tokenizer = AutoTokenizer.from_pretrained(model_id)
 model = AutoModelForSequenceClassification.from_pretrained(model_id).float().eval()
 

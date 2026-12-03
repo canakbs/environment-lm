@@ -2,7 +2,10 @@
 
 **Reproducible Two-Stage NLP Pipeline for Corporate Climate Disclosure Detection, Hybrid Table-Aware Extraction, and Evidence-Grounded Summarization**
 
-> Built as a rigorous, leakage-free NLP & ML engineering portfolio project: layout-aware PDF data engineering across 12 companies (7 sectors), Dual-LLM cross-family consensus annotation ($\kappa = 0.9057$), controlled 82M Domain-Adaptive Pretraining (Mini-DAPT) vs. public DAPT benchmarking on Tesla T4 x2, single-shot unseen-company evaluation, and a cost-efficient two-stage inference pipeline with deterministic evidence verification.
+[![Live Demo — HF Spaces (ZeroGPU)](https://img.shields.io/badge/🤗%20Live%20Demo-Hugging%20Face%20Spaces-yellow)](https://huggingface.co/spaces/canakbs0/climatescope)
+[![Model Weights — E3@256](https://img.shields.io/badge/🤗%20Model%20Hub-canakbs0%2Fclimatescope--climatebert--f--256-blue)](https://huggingface.co/canakbs0/climatescope-climatebert-f-256)
+
+> Built as a rigorous, leakage-free NLP & ML engineering portfolio project: layout-aware PDF data engineering across 12 companies (7 sectors), Dual-LLM cross-family consensus annotation ($\kappa = 0.9057$), controlled 82M Domain-Adaptive Pretraining (Mini-DAPT) vs. public DAPT benchmarking on Tesla T4 x2, single-shot unseen-company evaluation, and a cost-efficient two-stage inference pipeline with deterministic evidence verification — live on **[Hugging Face Spaces (ZeroGPU)](https://huggingface.co/spaces/canakbs0/climatescope)**.
 
 ---
 
@@ -78,7 +81,7 @@ Configure environment variables in a local `.env` (gitignored):
 ```dotenv
 GROQ_API_KEY=your_groq_api_key_here
 # Optional: load Stage 1 directly from Hugging Face Model Hub instead of local checkpoint
-CLIMATESCOPE_MODEL_ID=<your-hf-username>/climatescope-climatebert-f-256
+CLIMATESCOPE_MODEL_ID=canakbs0/climatescope-climatebert-f-256
 ```
 
 ### Stage 1 CLI (PDF → Climate Paragraphs)
@@ -108,7 +111,7 @@ Includes a **1-click 3-page synthetic ESG PDF demo** so anyone can test both sta
 ```bash
 docker build -t climatescope .
 docker run -p 7860:7860 \
-  -e CLIMATESCOPE_MODEL_ID=<your-hf-username>/climatescope-climatebert-f-256 \
+  -e CLIMATESCOPE_MODEL_ID=canakbs0/climatescope-climatebert-f-256 \
   -e GROQ_API_KEY=your_groq_api_key \
   climatescope
 ```

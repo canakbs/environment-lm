@@ -111,7 +111,11 @@ def validate_model_directory(model_dir: Path) -> list[Path]:
 def build_hf_readme(model_card_path: Path, repo_id: str) -> str:
     """Combine HF Hub YAML metadata frontmatter with `docs/model_card.md`."""
     body = model_card_path.read_text(encoding="utf-8") if model_card_path.is_file() else ""
-    body = body.replace("<your-hf-username>/climatescope-climatebert-f-256", repo_id)
+    for placeholder in (
+        "<your-hf-username>/climatescope-climatebert-f-256",
+        "canakbs0/climatescope-climatebert-f-256",
+    ):
+        body = body.replace(placeholder, repo_id)
     return HF_CARD_FRONTMATTER + body
 
 

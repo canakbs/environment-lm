@@ -1,0 +1,14 @@
+# ClimateScope ZeroGPU Space runtime dependencies
+# Do NOT list torch, gradio, spaces, or huggingface_hub (platform-managed on ZeroGPU).
+transformers>=4.41.0
+accelerate>=0.30.0
+scikit-learn>=1.4.0
+pymupdf>=1.24.0
+pdfplumber>=0.11.0
+pandas>=2.2.0
+pyarrow>=15.0.0
+numpy>=1.26.0
+pyyaml>=6.0.1
+datasketch>=1.6.4
+openai>=1.50.0
+python-dotenv>=1.0.0

@@ -301,10 +301,10 @@ class Stage2LLMConfig:
     model: str = "openai/gpt-oss-120b"
     reasoning_effort: str | None = "low"
     temperature: float = 0.0
-    max_tokens: int = 2400
+    max_tokens: int = 3600
     max_retries: int = 5
     min_remaining_tokens_buffer: int = 4500
-    max_context_words_per_chunk: int = 2000
+    max_context_words_per_chunk: int = 1800
     tokens_per_word_estimate: float = 1.33
 
     @classmethod
@@ -318,10 +318,10 @@ class Stage2LLMConfig:
             model=str(lcfg.get("model", "openai/gpt-oss-120b")),
             reasoning_effort=str(effort) if effort else None,
             temperature=float(lcfg.get("temperature", 0.0)),
-            max_tokens=int(lcfg.get("max_tokens", 2400)),
+            max_tokens=int(lcfg.get("max_tokens", 3600)),
             max_retries=int(lcfg.get("max_retries", 5)),
             min_remaining_tokens_buffer=int(lcfg.get("min_remaining_tokens_buffer", 4500)),
-            max_context_words_per_chunk=int(lcfg.get("max_context_words_per_chunk", 2000)),
+            max_context_words_per_chunk=int(lcfg.get("max_context_words_per_chunk", 1800)),
             tokens_per_word_estimate=float(lcfg.get("tokens_per_word_estimate", 1.33)),
         )
 
@@ -358,7 +358,7 @@ STRICT GROUNDING RULES:
    - `source_id`: EXACT `paragraph_id` or `table_id` copied verbatim from the input
    - `page`: EXACT integer page number from that source
    - `quote`: SHORT verbatim excerpt (8 to 35 words) copied directly from that paragraph or table cell/row supporting the claim (preserving exact numbers and units)
-4. Keep lists high-signal and deduplicated (combine identical metrics/targets across repeated mentions by listing multiple `evidence` entries on one item).
+4. Keep lists high-signal and deduplicated (combine identical metrics/targets across repeated mentions by listing multiple `evidence` entries on one item). For multi-year tables, emit ONE concise `emissions_metrics` entry per KPI using the latest actual reporting year (put baseline/prior-year values in `methodology_or_note` and future goals in `climate_targets`). Keep every section concise (at most 8 items per section) and ALWAYS populate `executive_summary` with `overview` and 3-6 `key_takeaways`.
 5. In `executive_summary.overview`, write a concise 2-4 sentence synthesis citing key `source_id`s and page numbers in brackets, e.g., `[doc_P_00012, p.11]`.
 6. In `executive_summary.notable_gaps_or_limitations`, list factual disclosure absences in the provided excerpts (e.g., if Scope 3 emissions or internal carbon pricing are not disclosed in the provided evidence).
 7. Return ONLY a valid JSON object strictly matching the required schema below. Do not wrap in markdown code fences.

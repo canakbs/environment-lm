@@ -26,10 +26,10 @@ llm:
   model: openai/gpt-oss-120b
   reasoning_effort: low
   temperature: 0.0
-  max_tokens: 2400
+  max_tokens: 3600
   max_retries: 5
   min_remaining_tokens_buffer: 4500
   # Chunk Stage 2 evidence cleanly below Groq Free Tier 8,000 TPM per-request ceiling
-  max_context_words_per_chunk: 2000
+  max_context_words_per_chunk: 1800
   # Token estimation factor for full-document vs filtered-input savings reporting
   tokens_per_word_estimate: 1.33
