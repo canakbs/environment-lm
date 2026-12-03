@@ -1,0 +1,35 @@
+# ClimateScope Phase 12 — Stage 2 Hybrid LLM Extraction & Table Extraction Config
+# Option 2 Hybrid Architecture:
+#   Stage 1 climate-positive paragraphs + selective Markdown tables from positive pages only.
+
+table_extraction:
+  # Supported backends: "auto" (PyMuPDF primary + pdfplumber fallback), "pymupdf", "pdfplumber"
+  backend: auto
+  min_rows: 2
+  min_cols: 2
+  min_non_empty_cells: 4
+  min_fill_ratio: 0.25
+  min_alnum_chars: 25
+  max_cell_chars: 240
+  max_avg_cell_words: 35.0
+  max_rows_per_table: 40
+  max_tables_per_page: 4
+  max_tables_total: 20
+  max_chars_per_table: 4500
+  # Filter out non-climate tables (e.g., safety/HR tables) sharing a climate-positive page
+  min_climate_signal_hits: 1
+
+llm:
+  provider: groq
+  base_url: https://api.groq.com/openai/v1
+  api_key_env: GROQ_API_KEY
+  model: openai/gpt-oss-120b
+  reasoning_effort: low
+  temperature: 0.0
+  max_tokens: 2400
+  max_retries: 5
+  min_remaining_tokens_buffer: 4500
+  # Chunk Stage 2 evidence cleanly below Groq Free Tier 8,000 TPM per-request ceiling
+  max_context_words_per_chunk: 2000
+  # Token estimation factor for full-document vs filtered-input savings reporting
+  tokens_per_word_estimate: 1.33

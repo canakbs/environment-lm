@@ -1,0 +1,80 @@
+{
+  "phase": "12",
+  "document_id": "asx_sgm_2023",
+  "company": "Sims Limited",
+  "split_membership": "test (unseen during Stage 1 training/val)",
+  "stage1_model": "E3_climatebert_f (lr=3e-5, max_length=256, seed=42, FP32)",
+  "stage2_llm": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-120b",
+    "reasoning_effort": "low",
+    "temperature": 0.0,
+    "n_chunks": 2,
+    "api_requests": 3
+  },
+  "efficiency_and_token_savings": {
+    "total_pdf_pages": 32,
+    "positive_pages_scanned_for_tables": 13,
+    "table_page_scan_reduction_pct": 59.38,
+    "raw_tables_found_on_positive_pages": 20,
+    "tables_kept": 2,
+    "table_dropped_reasons": {
+      "too_small": 13,
+      "low_alnum_content": 2,
+      "no_climate_signal": 3
+    },
+    "full_doc_body_paragraphs": 229,
+    "stage1_climate_paragraphs": 39,
+    "stage1_paragraph_reduction_pct": 82.97,
+    "full_doc_body_words": 14069,
+    "stage1_climate_words": 2553,
+    "stage1_narrative_word_reduction_pct": 81.85,
+    "stage2_table_words": 299,
+    "stage2_hybrid_input_words": 2852,
+    "net_hybrid_word_reduction_pct_vs_full_doc": 79.73,
+    "estimated_full_doc_tokens": 18712,
+    "estimated_stage2_hybrid_tokens": 3793,
+    "estimated_tokens_saved_hybrid": 14919,
+    "actual_llm_prompt_tokens": 11625,
+    "actual_llm_completion_tokens": 5890,
+    "actual_llm_total_tokens": 17515
+  },
+  "deterministic_evidence_verification": {
+    "total_claims": 28,
+    "verified_claims": 27,
+    "partial_claims": 1,
+    "unverified_claims": 0,
+    "claim_verification_rate_pct": 96.43,
+    "claim_id_page_grounded_rate_pct": 100.0,
+    "total_citations": 36,
+    "verified_citations": 35,
+    "id_page_exact_citations": 36,
+    "citation_verification_rate_pct": 97.22,
+    "id_page_exact_rate_pct": 100.0,
+    "overview_inline_ids_valid": 4,
+    "overview_inline_ids_invalid": 0,
+    "unique_paragraphs_cited": 15,
+    "unique_tables_cited": 2
+  },
+  "manual_accuracy_audit": {
+    "audited_items": 28,
+    "exact_and_accurate": 24,
+    "exact_rate_pct": 85.71,
+    "partially_accurate_or_minor_issue": 3,
+    "stage1_fp_cascade_error": 1,
+    "fabricated_numbers_or_hallucinations": 0,
+    "notes": [
+      "1/28 partial verifier flag (item #6) caught a real cross-paragraph sentence split across P_00041 and P_00042.",
+      "1/28 minor terminology slip (item #20): acronym 'ASR' expanded as 'alternative steel scrap' instead of 'automotive shredder residue'.",
+      "1/28 minor semantic duplicate (item #11): 2030 carbon-neutral goal extracted from both Page 7 narrative and Page 11 table.",
+      "1/28 Stage 1 FP cascade (item #19): US/IL EPA shredder VOC controls (non-GHG) passed by Stage 1 were extracted under mitigation_actions (carbon_offsets).",
+      "Item #8 faithfully reproduced a real typo printed in Sims Limited's own Page 10 table ('Sims Limited carbon neutral by 2025' vs '2030' on Page 11)."
+    ]
+  },
+  "timing_seconds": {
+    "stage1_cpu_inference": 19.792,
+    "stage2_table_extraction": 10.475,
+    "stage2_llm_with_tpm_pacing": 105.441,
+    "stage2_total": 116.178
+  }
+}

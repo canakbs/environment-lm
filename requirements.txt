@@ -17,6 +17,8 @@ accelerate>=0.30.0
 
 # Validation & structured extraction
 pydantic>=2.7.0
+openai>=1.50.0
+python-dotenv>=1.0.0
 
 # Testing & experiment tracking (optional)
 pytest>=8.0.0

@@ -178,9 +178,9 @@ Phase 9 code & Kaggle runner upgrades are now complete (`53/53` pytest passing):
   - **Local Winning Checkpoint Ready (gitignored):** `artifacts/E3_climatebert_f/lr_3e-5_maxlen_256/seed_42/best_model/` (`317.4 MB`).
   - **Programmatic Report:** `reports/evaluation_report.md` (zero hard-coded numbers, GPU + CPU latency + sacred test + external human test + error analysis).
 - **Next Phases (Updated for HF Spaces Demo):**
-  - **Phase 11:** Reusable Stage 1 inference engine & CLI (`src/climatescope/inference/predict.py`, supporting local checkpoint dir or HF Model Hub ID) -> `climate_analysis.json`, `climate_paragraphs.csv`, and positive page numbers for Stage 2.
-  - **Phase 12:** Stage 2 Hybrid LLM API layer (`table_extractor.py` on climate-positive pages only + `structured_extraction.py` via Groq OpenAI-compatible API, Pydantic validation, evidence verification, executive summary, token-reduction stats, 20–30 item manual audit).
-  - **Phase 13:** Thin Streamlit `app.py` deployed on **Hugging Face Spaces (Streamlit SDK, 16 GB RAM CPU Basic, `GROQ_API_KEY` secret)** backed by winning `E3@256` on Hugging Face Model Hub, plus `Dockerfile`, `README.md`, `docs/data_card.md`, `docs/model_card.md`.
+  - **Phase 11 (Done):** Reusable Stage 1 inference engine & CLI (`src/climatescope/inference/predict.py`, supporting local checkpoint dir or HF Model Hub ID) -> `climate_analysis.json`, `climate_paragraphs.csv`, and positive page numbers for Stage 2.
+  - **Phase 12 (Done — `67/67` pytest passing):** Stage 2 Hybrid LLM API layer (`configs/extraction.yaml`, `extraction/table_extractor.py` on climate-positive pages only + `extraction/structured_extraction.py` via Groq OpenAI-compatible `openai/gpt-oss-120b`, Pydantic validation, deterministic evidence verification, executive summary, token-reduction stats, CLI + reusable Python API). Verified live on unseen `ASX_SGM_2023.pdf`: `79.73%` net hybrid word reduction (`13/32` pages scanned, `2/20` climate tables kept), `27/28` (`96.43%`) claims fully verified, `36/36` (`100%`) exact ID+page citations, `0` fabricated numbers; 28-item manual audit committed in `reports/diagnostics/phase12_stage2_audit.md` & `phase12_stage2_summary.json`.
+  - **Phase 13 (Next):** Thin Streamlit `app.py` deployed on **Hugging Face Spaces (Streamlit SDK, 16 GB RAM CPU Basic, `GROQ_API_KEY` secret)** backed by winning `E3@256` on Hugging Face Model Hub, plus `Dockerfile`, `README.md`, `docs/data_card.md`, `docs/model_card.md`.
 
 ## 5. Suggested Prompt to Start Session 3
 
